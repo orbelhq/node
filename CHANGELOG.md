@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Validation with [Zod](https://zod.dev): the params and the responses of a module are its schemas.
 - The API itself: `src/main.ts`, `routes/api.ts`, version 1 and the module `users`, with validated input, pagination,
   filters, `ETag` and `If-Match`, 60 requests a minute per client and an OpenAPI 3.1 document in debug.
 - `routes/`: the routes of each module in their own file, one line each, answered by the controller of the module.

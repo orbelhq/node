@@ -1,24 +1,25 @@
 import { expect, test } from 'bun:test';
+import type { z } from 'zod';
 
 import { CreateParams, ListParams, UpdateParams } from './params.ts';
 
 const ada = { email: 'ada@example.com', name: 'Ada' };
 
+/** The fields that a request is refused for. */
+function wrongFields(schema: z.ZodType, sent: object): readonly string[] {
+  return (schema.safeParse(sent).error?.issues ?? []).map(({ path }) => path.join('.'));
+}
+
 test('a new user gives an email address and a name', () => {
-  expect(CreateParams.check(ada)).toEqual({ value: ada });
-  expect(CreateParams.check({ email: 'ada', name: 'a'.repeat(81) })).toEqual({
-    issues: [
-      { path: 'email', message: 'must be a valid email address' },
-      { path: 'name', message: 'must be at most 80 characters' },
-    ],
-  });
+  expect(CreateParams.parse(ada)).toEqual(ada);
+  expect(wrongFields(CreateParams, { email: 'ada', name: 'a'.repeat(81) })).toEqual(['email', 'name']);
 });
 
 test('a change gives any field, still valid', () => {
-  expect(UpdateParams.check({ name: 'Ada' })).toEqual({ value: { name: 'Ada' } });
-  expect(UpdateParams.check({ name: '' })).toEqual({ issues: [{ path: 'name', message: 'is required' }] });
+  expect(UpdateParams.parse({ name: 'Ada' })).toEqual({ name: 'Ada' });
+  expect(wrongFields(UpdateParams, { name: '' })).toEqual(['name']);
 });
 
 test('a list is sorted by id unless it says otherwise', () => {
-  expect(ListParams.check({})).toEqual({ value: { sort: 'id' } });
+  expect(ListParams.parse({})).toEqual({ sort: 'id' });
 });
