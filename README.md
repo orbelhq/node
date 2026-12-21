@@ -1,18 +1,43 @@
 # Orbel for Node.js — skeleton
 
-The Orbel skeleton for Node.js and TypeScript: start a new API project in minutes.
+The starting point of an Orbel API in TypeScript: a versioned, validated and documented JSON API, with a first module to
+copy. The core is [orbelhq/node-framework](https://github.com/orbelhq/node-framework).
 
-Work in progress: the repository holds the rules of a project and the checks that enforce them, no application code
-yet. The framework core is [orbelhq/node-framework](https://github.com/orbelhq/node-framework).
+This is an alpha: the API of the framework may still change, and the core is not on npm yet. Its package is in `vendor/`.
 
-## Contribute
+## Getting started
 
-Read [AGENTS.md](AGENTS.md), the single source of rules for humans and coding agents. Then:
+You need Node.js 26 or later, which runs the API, and [Bun](https://bun.sh) 1.5, which installs and tests it.
 
 ```sh
-bun install     # also installs the git hooks
-bun run check   # what CI runs
+git clone https://github.com/orbelhq/node my-api
+cd my-api
+bun install            # also installs the git hooks
+cp .env.example .env
+bun run dev
 ```
+
+Then try it:
+
+```sh
+curl localhost:8000/v1/users -H 'Content-Type: application/json' \
+  -d '{"email": "ada@example.com", "name": "Ada"}'
+curl 'localhost:8000/v1/users?sort=-id'
+curl localhost:8000/openapi.json
+```
+
+## Where things are
+
+| Path                             | Holds                                                    |
+| -------------------------------- | -------------------------------------------------------- |
+| `src/main.ts`                    | The process: reads the environment, serves until SIGTERM |
+| `src/api.ts`                     | The middlewares, and one line per version                |
+| `src/routes/v1.ts`               | Version 1: one line per module                           |
+| `src/modules/users/application/` | The model, its validated params and its service          |
+| `src/modules/users/interface/`   | The routes and the public JSON                           |
+
+[AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents.
+`bun run check` verifies the work, as CI does.
 
 ## License
 

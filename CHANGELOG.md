@@ -7,4 +7,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The API itself: `src/main.ts`, `src/api.ts`, version 1 and the module `users`, with validated input, pagination,
+  filters, `ETag` and `If-Match`, 60 requests a minute per client and an OpenAPI 3.1 document in debug.
+- `bun run dev` and `bun run start`, which run the API on Node.js.
+- `.env.example`, and `.env.test` for the tests.
+- The package of the core, `0.1.0-alpha.1`, in `vendor/` until it is published on npm.
 - The rules of the project (`AGENTS.md`) and the checks that enforce them: `bun run check`, git hooks and CI.
