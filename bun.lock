@@ -55,7 +55,7 @@
 
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
 
-    "@orbel/framework": ["@orbel/framework@vendor/orbel-framework-0.1.0-alpha.1.tgz", {}, "sha512-gdiF4gvpFdS1dhzYtRFrk0U+3dijd2z3yu6lpQNp/fMBWGTS3A+1x8Id84xHhFew84nTiz4pZwklfqZLGiqkrw=="],
+    "@orbel/framework": ["@orbel/framework@vendor/orbel-framework-0.1.0-alpha.1.tgz", { "bin": { "orbel": "./src/console/orbel.js" } }, "sha512-9Oyhj0XnXi6Be+YqnAUpzAChKnHNCDGPA5KKpz0UiNqIFbz/tw78xaxwKiVYSUdNTl/RAqxvvVKemtRCed4wcA=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
