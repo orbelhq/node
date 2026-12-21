@@ -27,13 +27,14 @@ const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--excl
   .filter(Boolean);
 const layers = [
   'src/main.ts',
-  'src/modules/users/index.ts',
-  'src/modules/users/interface/handler.ts',
-  'src/modules/users/application/service.ts',
-  'src/modules/users/application/service.test.ts',
+  'routes/users.ts',
+  'src/users/index.ts',
+  'src/users/interface/controller.ts',
+  'src/users/service.ts',
+  'src/users/service.test.ts',
 ];
 const paths = [...new Set([...tracked, ...layers])];
-const canonical = await resolve('src/modules/users/interface/handler.ts');
+const canonical = await resolve('src/users/interface/controller.ts');
 
 test.each(paths)('%s is linted, with the same rules as every other file', async (path) => {
   const resolved = await resolve(path);

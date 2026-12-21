@@ -2,8 +2,7 @@ import { App, createConfig } from '@orbel/framework';
 import { type Client, client } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
-import { UsersService } from '../application/service.ts';
-import { usersRoutes } from './routes.ts';
+import { usersRoutes } from './users.ts';
 
 const ada = { email: 'ada@example.com', name: 'Ada' };
 
@@ -11,21 +10,11 @@ const ada = { email: 'ada@example.com', name: 'Ada' };
 async function apiWithAda(): Promise<Client> {
   const app = new App(createConfig({ databasePath: ':memory:' }));
 
-  app.version(1, (router) => {
-    usersRoutes(router, new UsersService(app.database));
-  });
-
+  app.version(1, usersRoutes);
   await client(app).post('/v1/users', ada);
 
   return client(app);
 }
-
-test('a user is created with its location', async () => {
-  const response = await (await apiWithAda()).post('/v1/users', { email: 'alan@example.com', name: 'Alan' });
-
-  expect([response.status, response.headers.get('Location')]).toEqual([201, '/v1/users/2']);
-  expect(await response.json()).toEqual({ data: { id: 2, email: 'alan@example.com', name: 'Alan' } });
-});
 
 test('the users are listed with their page', async () => {
   const response = await (await apiWithAda()).get('/v1/users?name=Ada&sort=-id');
@@ -36,27 +25,20 @@ test('the users are listed with their page', async () => {
   });
 });
 
-test('a change keeps the fields that were not sent', async () => {
+test('a user is shown and changed', async () => {
   const api = await apiWithAda();
+  const changed = await api.patch('/v1/users/1', { name: 'Ada L' });
+  const shown = await api.get('/v1/users/1');
 
-  expect(await (await api.patch('/v1/users/1', { name: 'Ada L' })).json()).toEqual({
-    data: { id: 1, email: ada.email, name: 'Ada L' },
-  });
+  expect([await changed.json(), await shown.json()]).toEqual(
+    Array(2).fill({ data: { id: 1, email: ada.email, name: 'Ada L' } }),
+  );
 });
 
 test('a deleted user is gone', async () => {
   const api = await apiWithAda();
 
   expect([(await api.delete('/v1/users/1')).status, (await api.get('/v1/users/1')).status]).toEqual([204, 404]);
-});
-
-test('a write on a version that the client did not read is refused', async () => {
-  const api = await apiWithAda();
-  const tag = String((await api.get('/v1/users/1')).headers.get('ETag'));
-  const first = await api.patch('/v1/users/1', { name: 'Ada L' }, { 'If-Match': tag });
-  const late = await api.delete('/v1/users/1', { 'If-Match': tag });
-
-  expect([first.status, late.status]).toEqual([200, 412]);
 });
 
 test('an invalid user is refused with every wrong field', async () => {

@@ -34,8 +34,24 @@ http://localhost:8000/docs shows every route in a browser.
 bunx orbel make resource Product name:string price:number
 ```
 
-This writes the module `src/modules/products/`, with its tests, and adds its routes to version 1. A field is a `string`,
-`email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
+This writes the module `src/products/`, with its model, params, service and controller, and its routes
+`routes/products.ts`, all with their tests, and adds them to version 1. A field is a `string`, `email`, `url`, `uuid`,
+`date`, `datetime`, `integer`, `number` or `boolean`.
+
+## Commands
+
+| Command                                              | What it does                                        |
+| ---------------------------------------------------- | --------------------------------------------------- |
+| `bunx orbel list`                                    | List the commands                                   |
+| `bunx orbel routes`                                  | List the routes of every version                    |
+| `bunx orbel openapi --output=openapi.json`           | Write the OpenAPI 3.1 document                      |
+| `bunx orbel check`                                   | Run every check, as `bun run check` does            |
+| `bunx orbel serve`                                   | Serve the API                                       |
+| `bunx orbel up`                                      | Start the API with Docker                           |
+| `bunx orbel version new`                             | Start the next version of the API from the last one |
+| `bunx orbel version deprecate --sunset=2027-07-01 1` | Announce the end of a version to its clients        |
+
+Add `--json` to any command for an output that a program reads.
 
 ## In a container
 
@@ -48,13 +64,15 @@ in a volume. Without `.env`, it runs in production mode.
 
 ## Where things are
 
-| Path                             | Holds                                                    |
-| -------------------------------- | -------------------------------------------------------- |
-| `src/main.ts`                    | The process: reads the environment, serves until SIGTERM |
-| `src/api.ts`                     | The middlewares, and one line per version                |
-| `src/routes/v1.ts`               | Version 1: one line per module                           |
-| `src/modules/users/application/` | The model, its validated params and its service          |
-| `src/modules/users/interface/`   | The routes and the public JSON                           |
+| Path                   | Holds                                                               |
+| ---------------------- | ------------------------------------------------------------------- |
+| `routes/api.ts`        | The middlewares, and one line per version                           |
+| `routes/v1.ts`         | Version 1: one line per module                                      |
+| `routes/users.ts`      | The routes of the users: one line per route                         |
+| `src/users/`           | The model `user.ts`, its validated `params.ts` and its `service.ts` |
+| `src/users/interface/` | The controller and the public JSON                                  |
+| `src/main.ts`          | The process: reads the environment, serves until SIGTERM            |
+| `src/orbel.ts`         | The command `orbel` of the project                                  |
 
 [AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents.
 `bun run check` verifies the work, as CI does.

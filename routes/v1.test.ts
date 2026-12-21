@@ -6,9 +6,7 @@ import { v1 } from './v1.ts';
 test('version 1 holds the routes of its modules', () => {
   const app = new App(createConfig({ databasePath: ':memory:' }));
 
-  app.version(1, (router) => {
-    v1(router, app.database);
-  });
+  app.version(1, v1);
 
   const paths = app.routes.map(({ path }) => path);
 

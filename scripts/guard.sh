@@ -29,11 +29,11 @@ configs=$(printf '%s\n' "$files" |
 vague=$(printf '%s\n' "$files" | grep -iE '(^|[/._-])(data|items?|temp|tmp|helpers?|managers?|utils?|foo|bar|baz)([/._-]|$)')
 [ -z "$vague" ] || refuse 'A file or folder has a vague name: say its role.' "$vague"
 
-layout=$(printf '%s\n' "$files" | grep -E '^src/modules/' |
-	grep -vE '^src/modules/[a-z][a-z0-9-]*/(index(\.test)?\.ts|(interface|application)/.+)$')
-[ -z "$layout" ] || refuse 'A module holds its façade index.ts, interface/ and application/, and nothing else.' "$layout"
+layout=$(printf '%s\n' "$files" | grep -E '^src/.+/' |
+	grep -vE '^src/[a-z][a-z0-9-]*/(interface/)?[a-z][a-z0-9-]*(\.test)?\.ts$')
+[ -z "$layout" ] || refuse 'A module holds TypeScript files, their tests and interface/, and nothing else.' "$layout"
 
-for source in $(printf '%s\n' "$files" | grep -E '^src/.*\.ts$' | grep -vE '\.test\.ts$'); do
+for source in $(printf '%s\n' "$files" | grep -E '^(src|routes)/.*\.ts$' | grep -vE '\.test\.ts$'); do
 	grep -qF "from './$(basename "$source")'" "${source%.ts}.test.ts" 2>/dev/null ||
 		refuse 'A source file has no test next to it that imports it (coverage only sees loaded files).' "$source"
 done
