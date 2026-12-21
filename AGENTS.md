@@ -91,14 +91,14 @@ Each domain is a module of `src/<module>/`; other code reaches it through its fa
 | --------- | ------------------------- | ------------------------------------------------------------------ |
 | Façade    | `src/<module>/index.ts`   | What other modules and the routes may use, and nothing else        |
 | Model     | `src/<module>/<model>.ts` | What is stored                                                     |
-| Params    | `src/<module>/params.ts`  | The schemas of what a client sends                                 |
+| Params    | `src/<module>/params.ts`  | The Zod schemas of what a client sends                             |
 | Service   | `src/<module>/service.ts` | Reads and changes the model; every other module goes through it    |
 | Interface | `src/<module>/interface/` | The HTTP side: `controller.ts`, and `response.ts`, the public JSON |
 
 - A module has no folder but `interface/` (guard).
 - The controller calls the service, never the reverse. Outside `interface/` and the façade, a module knows nothing of
   HTTP: no `http`, `http2`, `https`, `net` or `tls` module (with or without `node:`), no `@orbel/framework`, no `fetch`,
-  `Headers`, `Request` or `Response`, no import of `./interface/`. It may use `@orbel/framework/schema` and
+  `Headers`, `Request` or `Response`, no import of `./interface/`. It may use `zod` and
   `@orbel/framework/database`.
 - A module is imported as `#<module>` (the `imports` map of `package.json` points it at the façade), never by a
   relative path out of a module, the routes or the root of `src/`, and never past its façade (`#<module>/...`).
@@ -114,8 +114,8 @@ Each domain is a module of `src/<module>/`; other code reaches it through its fa
 - Imports are static, at the top of the file; relative imports name the file with its extension (`../service.ts`).
 - A route is its contract, then the method of a controller that answers it:
   `router.get('/users/{id}', { summary, returns: UserResponse }, users.show)`.
-  The contract validates the input, types the method and documents the route: `query`, `body` (a schema, or a `form`
-  with `file()` fields), `returns`, `session`, `mcp`, `use`. `{id}` and `{..._id}` are integers, any other parameter is
+  The contract validates the input, types the method and documents the route: `query`, `body` (a form when one of its
+  fields is a `z.file()`), `returns`, `session`, `mcp`, `use`. `{id}` and `{..._id}` are integers, any other parameter is
   a text.
 - A method of a controller is an arrow function held by the class, which names what it reads:
   `Context<UserPath, unknown, UpdateParams>`.
