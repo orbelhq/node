@@ -1,0 +1,19 @@
+# The API on http://localhost:8000, with its database in a volume.
+services:
+  api:
+    build: .
+    init: true
+    ports:
+      - '127.0.0.1:${PORT:-8000}:8000'
+    # .env is for development: with APP_DEBUG=true, the port above answers this computer only.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: '8000'
+    volumes:
+      - storage:/app/storage
+
+volumes:
+  storage:
