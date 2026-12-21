@@ -19,6 +19,7 @@ cause, never as passed.
 | Verify                                                | `bun run check`                                             |
 | One step                                              | `bun run format`, `types`, `lint`, `guard`, `test`, `audit` |
 | Format                                                | `bunx prettier --write .`                                   |
+| Write a module, its routes and its tests              | `bunx orbel make resource Product name:string`              |
 | Serve the API, and start again at each change         | `bun run dev`                                               |
 | Serve the API                                         | `bun run start`                                             |
 | Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                          |

@@ -28,6 +28,15 @@ curl localhost:8000/openapi.json
 
 http://localhost:8000/docs shows every route in a browser.
 
+## Adding a resource
+
+```sh
+bunx orbel make resource Product name:string price:number
+```
+
+This writes the module `src/modules/products/`, with its tests, and adds its routes to version 1. A field is a `string`,
+`email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
+
 ## Where things are
 
 | Path                             | Holds                                                    |
