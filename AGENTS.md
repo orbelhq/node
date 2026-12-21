@@ -22,6 +22,7 @@ cause, never as passed.
 | Serve the API, and start again at each change         | `bun run dev`                                               |
 | Serve the API                                         | `bun run start`                                             |
 | Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                          |
+| Read the routes on a page (with `APP_DEBUG=true`)     | http://localhost:8000/docs                                  |
 
 ## Limits (blocking: `bun run check`)
 
@@ -108,11 +109,14 @@ line per module. Each domain is a module of `src/modules/<module>/`; other code 
   (`../application/service.ts`).
 - A route is its contract, then its handler: `router.get('/users/{id}', { summary, returns: UserResponse },
 ({ params }) => users.find(params.id))`. The contract validates the input, types the handler and documents the route:
-  `query`, `body`, `returns`, `use`. `{id}` and `{..._id}` are integers, any other parameter is a text.
+  `query`, `body` (a schema, or a `form` with `file()` fields), `returns`, `session`, `tool`, `use`. `{id}` and `{..._id}` are integers, any other parameter is a text.
 - `returns` is the public JSON contract, never the model: only the fields it declares are sent. `pageOf(UserResponse)`
   answers a page with its `meta`; without `returns` the route answers 204; `created(location(id), value)` answers 201.
 - An unknown id answers 404 and a taken unique value 422 by themselves; throw `new Problem(409, '...')` for another
   error. A handler that changes a resource first calls `checkPrecondition` with the resource it read.
+- `session: sessions` protects a route with the `Sessions` of `@orbel/framework`, and types `session.values` in its
+  handler. `tool: true` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able
+  to do.
 - The database is SQLite, through `node:sqlite`: its calls are synchronous. A row is a JSON document, so a new field
   needs no migration; give the older rows a value where the code reads it.
 - Split a function by what it decides, never into one-call wrappers. Names say the role. A TSDoc comment on every
