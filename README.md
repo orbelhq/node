@@ -26,6 +26,8 @@ curl 'localhost:8000/v1/users?sort=-id'
 curl localhost:8000/openapi.json
 ```
 
+http://localhost:8000/docs shows every route in a browser.
+
 ## Where things are
 
 | Path                             | Holds                                                    |
