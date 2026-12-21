@@ -1,0 +1,33 @@
+{
+  "name": "app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An API built with Orbel for Node.js.",
+  "type": "module",
+  "imports": {
+    "#modules/*": "./src/modules/*/index.ts"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "check": "bun run format && bun run types && bun run lint && bun run guard && bun run test && bun run audit",
+    "format": "prettier --check .",
+    "types": "tsc --noEmit",
+    "lint": "bun --bun eslint --max-warnings 0 .",
+    "guard": "sh scripts/guard.sh",
+    "test": "bun test",
+    "audit": "bun audit",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/bun": "1.5.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

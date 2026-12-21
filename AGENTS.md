@@ -1,0 +1,116 @@
+# AGENTS.md
+
+The single source of rules for every agent and every human. `CLAUDE.md`, `.github/copilot-instructions.md` and
+`.cursor/rules/project.mdc` only point here.
+
+This is an API built with Orbel for Node.js, written in TypeScript. It only serves JSON. The skeleton holds no
+application code yet: only its rules, its layout and the checks that enforce them.
+
+## Verify
+
+A task is finished only when `bun run check` passes. It runs, in order: Prettier, `tsc --noEmit`, ESLint,
+`scripts/guard.sh`, `bun test` with coverage and `bun audit`. CI runs the same command. `bun install` installs the
+git hooks: the fast checks before each commit, `bun run check` before each push. Bun is the toolchain (pinned in
+`packageManager`); the code runs on Node.js (`engines`). A step you could not run is reported as not run, with its
+cause, never as passed.
+
+| Task     | Command                                                     |
+| -------- | ----------------------------------------------------------- |
+| Verify   | `bun run check`                                             |
+| One step | `bun run format`, `types`, `lint`, `guard`, `test`, `audit` |
+| Format   | `bunx prettier --write .`                                   |
+
+## Limits (blocking: `bun run check`)
+
+| Rule                                                                                                     | Limit     | Checked by                                     |
+| -------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------- |
+| Cyclomatic complexity of a function                                                                      | 3         | ESLint `complexity`                            |
+| Statements in a function                                                                                 | 8         | ESLint `max-statements`                        |
+| Lines of a function                                                                                      | 20        | ESLint `max-lines-per-function`                |
+| Nesting of blocks (`if`, loops, `switch`, `try`) in a function                                           | 1         | ESLint `max-depth`                             |
+| Nesting with a function literal in a function (a closure counts as a block)                              | 1         | ESLint `no-restricted-syntax`                  |
+| Parameters of a constructor                                                                              | 2         | ESLint `no-restricted-syntax`                  |
+| Vague names: `data`, `item(s)`, `temp`, `tmp`, `helper(s)`, `manager(s)`, `util(s)`, `foo`, `bar`, `baz` | 0         | ESLint `no-restricted-syntax`, guard for files |
+| An import that crosses a façade or a layer (see Where code goes), or a dynamic `import()`                | 0         | ESLint, guard for the module layout            |
+| Parameters of any function                                                                               | 4         | ESLint `@typescript-eslint/max-params`         |
+| Lines of a file / characters of a line                                                                   | 300 / 120 | ESLint `max-lines`, `max-len`, Prettier        |
+| Covered lines and functions of every file a test loads                                                   | 100%      | `bun test` (`bunfig.toml`)                     |
+
+- The limits hold for tests too. An `else if` continues its `if` and does not nest. A test file is flat: a
+  `describe` around a `test` already nests two function literals, so name the cases instead; pass a named function
+  to `expect(...).toThrow()`.
+- A vague word counts as a whole name or a word of one, wherever the name is declared: `userData`, `$data`,
+  `RAW_DATA`, `#helper`, `progressBar`; not `database` nor `TEMPLATE`. Object keys and type members are not
+  checked: they spell the wire contract (`data`, `meta`). Destructure under a name of role: `const { data: user }`.
+- `tests/` lints every TypeScript file with the same rules, keeps every rule of the presets an error, pins the
+  limits above and the settings of `tsconfig.json`, `bunfig.toml`, `.prettierrc.json` and `package.json`, and
+  shows each limit and each layer rule refusing code. Loosening one fails `bun test`.
+
+## Never
+
+Blocking, refused by `bun run check`:
+
+- A directive that quiets a check: `eslint-disable`, `/* eslint */`, `oxlint-disable`, `biome-ignore`,
+  `prettier-ignore`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, a coverage ignore. No justification makes one
+  acceptable: fix the cause.
+- A rule turned off or down to a warning, an override for some files, an ignored file, a second configuration or
+  an ignore file of a tool, a raised limit, a lower coverage, a changed script of `package.json`.
+- A test left out: `only`, `skip`, `todo`, `if`, `failing` and their forms, `xit`, `xtest`, `xdescribe`.
+- The `Bun` global or a `bun` import outside `bun:test`: the code runs on Node.js.
+- A source file without its test next to it, importing it (`service.ts` → `service.test.ts`): coverage only sees
+  the files a test loads.
+- A list of debt or of exceptions: the code starts within the limits and stays there.
+
+These cannot be checked by a tool; the reviewer refuses the pull request:
+
+- Change `scripts/guard.sh`, `tests/`, `.githooks/`, `.github/` or a setting of a tool without a reason the pull
+  request states: CI runs the copy of the pull request, so these files are only as safe as their review.
+- Claim a file, symbol, API, CVE, metric or command you did not observe in the repository or a real tool output.
+- Weaken, delete or mock away a test so that it passes, or remove a security or quality requirement.
+- Write code whose only purpose is to quiet a check.
+- Keep dead code, an unreachable branch, an unused export or commented-out code.
+- Add a speculative abstraction, a factory, an empty layer, an interface with one implementation, or a feature that
+  the task did not ask for.
+- Reach Bun, HTTP or a module by a road ESLint cannot see (`createRequire`, `globalThis['fetch']`), or nest blocks
+  in code that runs at the top level of a module.
+
+## Where code goes
+
+Each domain is a module of `src/modules/<module>/`; other code reaches it through its façade only.
+
+| Layer       | Path                                | Holds                                                          |
+| ----------- | ----------------------------------- | -------------------------------------------------------------- |
+| Façade      | `src/modules/<module>/index.ts`     | What other modules and the routes may use, and nothing else    |
+| Interface   | `src/modules/<module>/interface/`   | The HTTP side: handlers, the public JSON responses, HTTP tests |
+| Application | `src/modules/<module>/application/` | The model, the validated params, the service, the seed         |
+
+- A module holds these three and nothing else (guard).
+- The interface layer calls the application layer, never the reverse. The application layer knows nothing of HTTP:
+  no `http`, `http2`, `https`, `net` or `tls` module (with or without `node:`), no `@orbel/framework`, no `fetch`,
+  `Headers`, `Request` or `Response`, no import of `../interface/`.
+- Another module is imported as `#modules/<module>` (the `imports` map of `package.json` points it at the façade),
+  never by a relative path out of its module and never past its façade (`#modules/<module>/...`).
+- Dependencies are explicit: a service receives what it uses in its constructor, at most 2 parameters.
+- A folder is created with its first file: no empty layer.
+
+## Code
+
+- TypeScript idioms first: `tsconfig.json` is strict (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`,
+  `erasableSyntaxOnly`, `verbatimModuleSyntax`), ESLint runs `typescript-eslint` `strictTypeChecked` and
+  `stylisticTypeChecked`. No `any`, no non-null assertion, no enum, no parameter property: Node.js runs the code by
+  stripping its types.
+- Imports are static, at the top of the file; relative imports name the file with its extension
+  (`../application/service.ts`).
+- Handlers return a response type, never the model: the response is the public JSON contract.
+- Split a function by what it decides, never into one-call wrappers. Names say the role. A TSDoc comment on every
+  exported name says what the code cannot.
+- Security: every value of a client is validated before the handler runs; SQL goes through placeholders; a secret
+  never reaches a log or a response; errors reach the client as problem details (RFC 9457) without internals.
+- Big O: paginate every list; never query inside a loop.
+
+## Before you hand back
+
+1. Reread your diff: over-engineering, dead code, useless comments, vague names, a layer crossed.
+2. Run `bun run check` and read its whole output.
+3. Fix each failure at its cause, without disabling a rule or changing a test to pass.
+4. Report facts: what you verified, what failed, and what you could not run, with the reason.
