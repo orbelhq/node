@@ -24,3 +24,12 @@ updates:
     commit-message:
       prefix: build
       include: scope
+
+  # The images of the Dockerfile, pinned by digest.
+  - package-ecosystem: docker
+    directory: /
+    target-branch: 0.x
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build

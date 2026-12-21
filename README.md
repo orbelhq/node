@@ -37,6 +37,15 @@ bunx orbel make resource Product name:string price:number
 This writes the module `src/modules/products/`, with its tests, and adds its routes to version 1. A field is a `string`,
 `email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
 
+## In a container
+
+```sh
+docker compose up --build
+```
+
+The API answers on http://localhost:8000 with the settings of `.env`, as a user without rights, and keeps its database
+in a volume. Without `.env`, it runs in production mode.
+
 ## Where things are
 
 | Path                             | Holds                                                    |
