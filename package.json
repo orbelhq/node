@@ -12,6 +12,8 @@
   },
   "packageManager": "bun@1.5.0",
   "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "start": "node --env-file-if-exists=.env src/main.ts",
     "check": "bun run format && bun run types && bun run lint && bun run guard && bun run test && bun run audit",
     "format": "prettier --check .",
     "types": "tsc --noEmit",
@@ -20,6 +22,9 @@
     "test": "bun test",
     "audit": "bun audit",
     "prepare": "git config core.hooksPath .githooks"
+  },
+  "dependencies": {
+    "@orbel/framework": "file:vendor/orbel-framework-0.1.0-alpha.1.tgz"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

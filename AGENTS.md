@@ -3,8 +3,8 @@
 The single source of rules for every agent and every human. `CLAUDE.md`, `.github/copilot-instructions.md` and
 `.cursor/rules/project.mdc` only point here.
 
-This is an API built with Orbel for Node.js, written in TypeScript. It only serves JSON. The skeleton holds no
-application code yet: only its rules, its layout and the checks that enforce them.
+This is an API built with Orbel for Node.js (`@orbel/framework`), written in TypeScript. It only serves JSON. The
+module `users` shows how a domain is written: replace it with yours.
 
 ## Verify
 
@@ -14,11 +14,14 @@ git hooks: the fast checks before each commit, `bun run check` before each push.
 `packageManager`); the code runs on Node.js (`engines`). A step you could not run is reported as not run, with its
 cause, never as passed.
 
-| Task     | Command                                                     |
-| -------- | ----------------------------------------------------------- |
-| Verify   | `bun run check`                                             |
-| One step | `bun run format`, `types`, `lint`, `guard`, `test`, `audit` |
-| Format   | `bunx prettier --write .`                                   |
+| Task                                                  | Command                                                     |
+| ----------------------------------------------------- | ----------------------------------------------------------- |
+| Verify                                                | `bun run check`                                             |
+| One step                                              | `bun run format`, `types`, `lint`, `guard`, `test`, `audit` |
+| Format                                                | `bunx prettier --write .`                                   |
+| Serve the API, and start again at each change         | `bun run dev`                                               |
+| Serve the API                                         | `bun run start`                                             |
+| Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                          |
 
 ## Limits (blocking: `bun run check`)
 
@@ -76,18 +79,20 @@ These cannot be checked by a tool; the reviewer refuses the pull request:
 
 ## Where code goes
 
-Each domain is a module of `src/modules/<module>/`; other code reaches it through its façade only.
+`src/main.ts` starts the process, `src/api.ts` holds the middlewares and one line per version, `src/routes/v1.ts` one
+line per module. Each domain is a module of `src/modules/<module>/`; other code reaches it through its façade only.
 
-| Layer       | Path                                | Holds                                                          |
-| ----------- | ----------------------------------- | -------------------------------------------------------------- |
-| Façade      | `src/modules/<module>/index.ts`     | What other modules and the routes may use, and nothing else    |
-| Interface   | `src/modules/<module>/interface/`   | The HTTP side: handlers, the public JSON responses, HTTP tests |
-| Application | `src/modules/<module>/application/` | The model, the validated params, the service, the seed         |
+| Layer       | Path                                | Holds                                                        |
+| ----------- | ----------------------------------- | ------------------------------------------------------------ |
+| Façade      | `src/modules/<module>/index.ts`     | What other modules and the routes may use, and nothing else  |
+| Interface   | `src/modules/<module>/interface/`   | The HTTP side: routes, the public JSON responses, HTTP tests |
+| Application | `src/modules/<module>/application/` | The model, the validated params, the service                 |
 
 - A module holds these three and nothing else (guard).
 - The interface layer calls the application layer, never the reverse. The application layer knows nothing of HTTP:
   no `http`, `http2`, `https`, `net` or `tls` module (with or without `node:`), no `@orbel/framework`, no `fetch`,
-  `Headers`, `Request` or `Response`, no import of `../interface/`.
+  `Headers`, `Request` or `Response`, no import of `../interface/`. It may use `@orbel/framework/schema` and
+  `@orbel/framework/database`.
 - Another module is imported as `#modules/<module>` (the `imports` map of `package.json` points it at the façade),
   never by a relative path out of its module and never past its façade (`#modules/<module>/...`).
 - Dependencies are explicit: a service receives what it uses in its constructor, at most 2 parameters.
@@ -101,12 +106,22 @@ Each domain is a module of `src/modules/<module>/`; other code reaches it throug
   stripping its types.
 - Imports are static, at the top of the file; relative imports name the file with its extension
   (`../application/service.ts`).
-- Handlers return a response type, never the model: the response is the public JSON contract.
+- A route is its contract, then its handler: `router.get('/users/{id}', { summary, returns: UserResponse },
+({ params }) => users.find(params.id))`. The contract validates the input, types the handler and documents the route:
+  `query`, `body`, `returns`, `use`. `{id}` and `{..._id}` are integers, any other parameter is a text.
+- `returns` is the public JSON contract, never the model: only the fields it declares are sent. `pageOf(UserResponse)`
+  answers a page with its `meta`; without `returns` the route answers 204; `created(location(id), value)` answers 201.
+- An unknown id answers 404 and a taken unique value 422 by themselves; throw `new Problem(409, '...')` for another
+  error. A handler that changes a resource first calls `checkPrecondition` with the resource it read.
+- The database is SQLite, through `node:sqlite`: its calls are synchronous. A row is a JSON document, so a new field
+  needs no migration; give the older rows a value where the code reads it.
 - Split a function by what it decides, never into one-call wrappers. Names say the role. A TSDoc comment on every
   exported name says what the code cannot.
 - Security: every value of a client is validated before the handler runs; SQL goes through placeholders; a secret
   never reaches a log or a response; errors reach the client as problem details (RFC 9457) without internals.
 - Big O: paginate every list; never query inside a loop.
+- `vendor/` holds the package of the core until it is published on npm. Never edit it: `sh scripts/pack.sh <folder>` in
+  `orbelhq/node-framework` builds it.
 
 ## Before you hand back
 
