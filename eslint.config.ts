@@ -86,28 +86,27 @@ const runtimeMessage = 'The code runs on Node.js: use node: modules.';
 const runtimeImports = [{ name: 'bun', message: runtimeMessage }];
 const runtimeGlobals = [{ name: 'Bun', message: runtimeMessage }];
 
+const facadeMessage = 'A module is reached through its façade, #<module> (AGENTS.md, Where code goes).';
 const moduleImports = [
   { group: ['bun:*', '!bun:test'], message: runtimeMessage },
   {
-    group: ['../../*', '\\#modules/*/*', '**/modules/**'],
-    message: 'Another module is reached through its façade, #modules/<module> (AGENTS.md, Where code goes).',
+    group: ['../../*', '\\#*/**', '../src/**'],
+    message: facadeMessage,
   },
 ];
 
-const leaveModule = {
-  group: ['../*'],
-  message: 'Another module is reached through its façade, #modules/<module> (AGENTS.md, Where code goes).',
-};
+const leaveModule = { group: ['../*'], message: facadeMessage };
+const enterModule = { group: ['./*/**'], message: facadeMessage };
 
-// The application layer knows nothing of HTTP: the interface layer calls it, never the reverse.
-const httpMessage = 'The application layer knows nothing of HTTP (AGENTS.md, Where code goes).';
+// The model, the params and the service know nothing of HTTP: the interface layer calls them, never the reverse.
+const httpMessage = 'Only interface/ knows HTTP in a module (AGENTS.md, Where code goes).';
 const httpModules = ['http', 'http2', 'https', 'net', 'tls', '@orbel/framework'];
 const httpImports = [...httpModules, ...httpModules.slice(0, 5).map((name) => `node:${name}`)].map((name) => ({
   name,
   message: httpMessage,
 }));
 const httpGlobals = ['fetch', 'Headers', 'Request', 'Response'].map((name) => ({ name, message: httpMessage }));
-const interfaceLayer = { group: ['../interface/*', '../interface/**'], message: httpMessage };
+const interfaceLayer = { group: ['./interface/**'], message: httpMessage };
 
 export default defineConfig(
   {
@@ -141,19 +140,27 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/modules/*/*.ts'],
+    files: ['src/*.ts'],
     rules: {
-      'no-restricted-imports': ['error', { paths: runtimeImports, patterns: [...moduleImports, leaveModule] }],
+      'no-restricted-imports': ['error', { paths: runtimeImports, patterns: [...moduleImports, enterModule] }],
     },
   },
   {
-    files: ['src/modules/*/application/**/*.ts'],
+    files: ['src/*/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
-        { paths: [...runtimeImports, ...httpImports], patterns: [...moduleImports, interfaceLayer] },
+        { paths: [...runtimeImports, ...httpImports], patterns: [...moduleImports, leaveModule, interfaceLayer] },
       ],
       'no-restricted-globals': ['error', ...runtimeGlobals, ...httpGlobals],
+    },
+  },
+  {
+    // The façade shows both sides of the module.
+    files: ['src/*/index.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: runtimeImports, patterns: [...moduleImports, leaveModule] }],
+      'no-restricted-globals': ['error', ...runtimeGlobals],
     },
   },
 );

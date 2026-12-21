@@ -1,6 +1,7 @@
 import type { Database, Page, PageRequest, Row, Table } from '@orbel/framework/database';
 
-import type { CreateParams, ListParams, UpdateParams, User } from './user.ts';
+import type { CreateParams, ListParams, UpdateParams } from './params.ts';
+import type { User } from './user.ts';
 
 /**
  * Reads and changes the users. Every other module goes through it. An unknown id is a `MissingRowError`, which the API

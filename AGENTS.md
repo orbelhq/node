@@ -20,6 +20,8 @@ cause, never as passed.
 | One step                                              | `bun run format`, `types`, `lint`, `guard`, `test`, `audit` |
 | Format                                                | `bunx prettier --write .`                                   |
 | Write a module, its routes and its tests              | `bunx orbel make resource Product name:string`              |
+| List the routes, with their input for a program       | `bunx orbel routes`, with `--json`                          |
+| Start or deprecate a version of the API               | `bunx orbel version new`, `bunx orbel version deprecate 1`  |
 | Serve the API, and start again at each change         | `bun run dev`                                               |
 | Serve the API                                         | `bun run start`                                             |
 | Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                          |
@@ -62,8 +64,8 @@ Blocking, refused by `bun run check`:
   an ignore file of a tool, a raised limit, a lower coverage, a changed script of `package.json`.
 - A test left out: `only`, `skip`, `todo`, `if`, `failing` and their forms, `xit`, `xtest`, `xdescribe`.
 - The `Bun` global or a `bun` import outside `bun:test`: the code runs on Node.js.
-- A source file without its test next to it, importing it (`service.ts` → `service.test.ts`): coverage only sees
-  the files a test loads.
+- A source file without its test next to it, importing it (`service.ts` → `service.test.ts`), in `src/` and in
+  `routes/`: coverage only sees the files a test loads.
 - A list of debt or of exceptions: the code starts within the limits and stays there.
 
 These cannot be checked by a tool; the reviewer refuses the pull request:
@@ -81,22 +83,25 @@ These cannot be checked by a tool; the reviewer refuses the pull request:
 
 ## Where code goes
 
-`src/main.ts` starts the process, `src/api.ts` holds the middlewares and one line per version, `src/routes/v1.ts` one
-line per module. Each domain is a module of `src/modules/<module>/`; other code reaches it through its façade only.
+`src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` holds the middlewares and one
+line per version, `routes/v1.ts` one line per module, and `routes/<module>.ts` the routes of a module, one line each.
+Each domain is a module of `src/<module>/`; other code reaches it through its façade only.
 
-| Layer       | Path                                | Holds                                                        |
-| ----------- | ----------------------------------- | ------------------------------------------------------------ |
-| Façade      | `src/modules/<module>/index.ts`     | What other modules and the routes may use, and nothing else  |
-| Interface   | `src/modules/<module>/interface/`   | The HTTP side: routes, the public JSON responses, HTTP tests |
-| Application | `src/modules/<module>/application/` | The model, the validated params, the service                 |
+| Part      | Path                      | Holds                                                              |
+| --------- | ------------------------- | ------------------------------------------------------------------ |
+| Façade    | `src/<module>/index.ts`   | What other modules and the routes may use, and nothing else        |
+| Model     | `src/<module>/<model>.ts` | What is stored                                                     |
+| Params    | `src/<module>/params.ts`  | The schemas of what a client sends                                 |
+| Service   | `src/<module>/service.ts` | Reads and changes the model; every other module goes through it    |
+| Interface | `src/<module>/interface/` | The HTTP side: `controller.ts`, and `response.ts`, the public JSON |
 
-- A module holds these three and nothing else (guard).
-- The interface layer calls the application layer, never the reverse. The application layer knows nothing of HTTP:
-  no `http`, `http2`, `https`, `net` or `tls` module (with or without `node:`), no `@orbel/framework`, no `fetch`,
-  `Headers`, `Request` or `Response`, no import of `../interface/`. It may use `@orbel/framework/schema` and
+- A module has no folder but `interface/` (guard).
+- The controller calls the service, never the reverse. Outside `interface/` and the façade, a module knows nothing of
+  HTTP: no `http`, `http2`, `https`, `net` or `tls` module (with or without `node:`), no `@orbel/framework`, no `fetch`,
+  `Headers`, `Request` or `Response`, no import of `./interface/`. It may use `@orbel/framework/schema` and
   `@orbel/framework/database`.
-- Another module is imported as `#modules/<module>` (the `imports` map of `package.json` points it at the façade),
-  never by a relative path out of its module and never past its façade (`#modules/<module>/...`).
+- A module is imported as `#<module>` (the `imports` map of `package.json` points it at the façade), never by a
+  relative path out of a module, the routes or the root of `src/`, and never past its façade (`#<module>/...`).
 - Dependencies are explicit: a service receives what it uses in its constructor, at most 2 parameters.
 - A folder is created with its first file: no empty layer.
 
@@ -106,23 +111,26 @@ line per module. Each domain is a module of `src/modules/<module>/`; other code 
   `erasableSyntaxOnly`, `verbatimModuleSyntax`), ESLint runs `typescript-eslint` `strictTypeChecked` and
   `stylisticTypeChecked`. No `any`, no non-null assertion, no enum, no parameter property: Node.js runs the code by
   stripping its types.
-- Imports are static, at the top of the file; relative imports name the file with its extension
-  (`../application/service.ts`).
-- A route is its contract, then its handler: `router.get('/users/{id}', { summary, returns: UserResponse },
-({ params }) => users.find(params.id))`. The contract validates the input, types the handler and documents the route:
-  `query`, `body` (a schema, or a `form` with `file()` fields), `returns`, `session`, `tool`, `use`. `{id}` and `{..._id}` are integers, any other parameter is a text.
+- Imports are static, at the top of the file; relative imports name the file with its extension (`../service.ts`).
+- A route is its contract, then the method of a controller that answers it:
+  `router.get('/users/{id}', { summary, returns: UserResponse }, users.show)`.
+  The contract validates the input, types the method and documents the route: `query`, `body` (a schema, or a `form`
+  with `file()` fields), `returns`, `session`, `mcp`, `use`. `{id}` and `{..._id}` are integers, any other parameter is
+  a text.
+- A method of a controller is an arrow function held by the class, which names what it reads:
+  `Context<UserPath, unknown, UpdateParams>`.
 - `returns` is the public JSON contract, never the model: only the fields it declares are sent. `pageOf(UserResponse)`
   answers a page with its `meta`; without `returns` the route answers 204; `created(location(id), value)` answers 201.
 - An unknown id answers 404 and a taken unique value 422 by themselves; throw `new Problem(409, '...')` for another
-  error. A handler that changes a resource first calls `checkPrecondition` with the resource it read.
-- `session: sessions` protects a route with the `Sessions` of `@orbel/framework`, and types `session.values` in its
-  handler. `tool: true` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able
+  error. A method that changes a resource first calls `checkPrecondition` with the resource it read.
+- `session: sessions` protects a route with the `Sessions` of `@orbel/framework`, and types `session.values` in the
+  controller. `mcp: true` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able
   to do.
 - The database is SQLite, through `node:sqlite`: its calls are synchronous. A row is a JSON document, so a new field
   needs no migration; give the older rows a value where the code reads it.
 - Split a function by what it decides, never into one-call wrappers. Names say the role. A TSDoc comment on every
   exported name says what the code cannot.
-- Security: every value of a client is validated before the handler runs; SQL goes through placeholders; a secret
+- Security: every value of a client is validated before the controller runs; SQL goes through placeholders; a secret
   never reaches a log or a response; errors reach the client as problem details (RFC 9457) without internals.
 - Big O: paginate every list; never query inside a loop.
 - `vendor/` holds the package of the core until it is published on npm. Never edit it: `sh scripts/pack.sh <folder>` in

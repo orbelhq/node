@@ -11,8 +11,8 @@ const linter = new ESLint({
   ],
 });
 
-const handler = 'src/modules/users/interface/handler.ts';
-const service = 'src/modules/users/application/service.ts';
+const controller = 'src/users/interface/controller.ts';
+const service = 'src/users/service.ts';
 
 async function rulesOf(code: string, filePath: string): Promise<(string | null)[]> {
   const [result] = await linter.lintText(`${code}\n`, { filePath });
@@ -117,7 +117,7 @@ const skippedTests = ['describe', 'it', 'test'].flatMap((object) =>
 test.each(skippedTests)('the limits refuse %s', async (call) => {
   const code = `import { describe, it, test } from 'bun:test';\nexport const left = [describe, it, test, ${call}];`;
 
-  expect(await rulesOf(code, 'src/modules/users/application/service.test.ts')).toEqual(['no-restricted-properties']);
+  expect(await rulesOf(code, 'src/users/service.test.ts')).toEqual(['no-restricted-properties']);
 });
 
 const allowed: [string, string, string][] = [
@@ -144,15 +144,17 @@ test.each(allowed)('the limits allow %s', async (_case, code, filePath) => {
 });
 
 const refusedImports: [string, string, string][] = [
-  ['a file behind the façade of another module', handler, '../../orders/application/service.ts'],
-  ['a layer of another module through its alias', handler, '#modules/orders/application/service.ts'],
-  ['a module from the root of another module', 'src/modules/users/index.ts', '../orders/index.ts'],
-  ['a layer of a module from outside', 'src/main.ts', './modules/users/interface/routes.ts'],
-  ['the interface layer from the application layer', service, '../interface/handler.ts'],
-  ['node:http from the application layer', service, 'node:http'],
-  ['http from the application layer', service, 'http'],
-  ['node:net from the application layer', service, 'node:net'],
-  ['the framework from the application layer', service, '@orbel/framework'],
+  ['a file behind the façade of another module', controller, '../../orders/service.ts'],
+  ['a file of another module through its alias', controller, '#orders/service.ts'],
+  ['a module from the root of another module', 'src/users/index.ts', '../orders/index.ts'],
+  ['another module by its path', service, '../orders/index.ts'],
+  ['a file of a module from the root of src', 'src/main.ts', './users/service.ts'],
+  ['a file of a module from the routes', 'routes/users.ts', '../src/users/service.ts'],
+  ['the interface layer from the service', service, './interface/controller.ts'],
+  ['node:http from the service', service, 'node:http'],
+  ['http from the service', service, 'http'],
+  ['node:net from the service', service, 'node:net'],
+  ['the framework from the service', service, '@orbel/framework'],
 ];
 
 const importing = (path: string) => `import { users } from '${path}';\nexport const found = users;`;
@@ -162,20 +164,21 @@ test.each(refusedImports)('the layers refuse %s', async (_case, filePath, path) 
 });
 
 const allowedImports: [string, string, string][] = [
-  ['the application layer from the interface layer', handler, '../application/service.ts'],
-  ['another module through its façade', service, '#modules/orders'],
-  ['a layer from the façade of its module', 'src/modules/users/index.ts', './interface/handler.ts'],
-  ['a module from the root of src through its alias', 'src/main.ts', '#modules/users'],
+  ['the service from the interface layer', controller, '../service.ts'],
+  ['another module through its façade', service, '#orders'],
+  ['the interface layer from the façade of its module', 'src/users/index.ts', './interface/controller.ts'],
+  ['a module from the routes through its alias', 'routes/users.ts', '#users'],
+  ['the routes from the root of src', 'src/main.ts', '../routes/api.ts'],
 ];
 
 test.each(allowedImports)('the layers allow %s', async (_case, filePath, path) => {
   expect(await rulesOf(importing(path), filePath)).toEqual([]);
 });
 
-test.each(['fetch', 'Headers', 'Request', 'Response'])('the application layer refuses the global %s', async (name) => {
+test.each(['fetch', 'Headers', 'Request', 'Response'])('the service refuses the global %s', async (name) => {
   expect(await rulesOf(`export const http = ${name};`, service)).toEqual(['no-restricted-globals']);
 });
 
 test('the interface layer may use the HTTP globals', async () => {
-  expect(await rulesOf('export const http = [fetch, Headers, Request, Response];', handler)).toEqual([]);
+  expect(await rulesOf('export const http = [fetch, Headers, Request, Response];', controller)).toEqual([]);
 });

@@ -5,7 +5,7 @@
   "description": "An API built with Orbel for Node.js.",
   "type": "module",
   "imports": {
-    "#modules/*": "./src/modules/*/index.ts"
+    "#*": "./src/*/index.ts"
   },
   "engines": {
     "node": ">=26"
