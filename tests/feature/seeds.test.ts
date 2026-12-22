@@ -2,8 +2,8 @@ import { JsonTables, Seeder, Storage } from '@orbel/framework/store';
 import { testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
-import { seedUsers } from '../../../../src/users/application/seed.ts';
-import { UsersService } from '../../../../src/users/application/service.ts';
+import { seedUsers } from '../../database/seeds/users.ts';
+import { UsersService } from '#users';
 
 test('the seed adds 20 users, once', async () => {
   const seeder = new Seeder(new Storage(new JsonTables(testConfig().storagePath)));

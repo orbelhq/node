@@ -11,7 +11,7 @@ interface UserPath {
   readonly id: number;
 }
 
-/** Answers the routes of the users, declared in `routes/v1/users.ts`. An unknown id answers 404 by itself. */
+/** Answers the routes of the users, declared in `routes.ts`. An unknown id answers 404 by itself. */
 export class UsersController {
   readonly #users: UsersService;
 

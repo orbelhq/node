@@ -27,7 +27,7 @@ const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--excl
   .filter(Boolean);
 const layers = [
   'src/main.ts',
-  'routes/v1.ts',
+  'routes/api.ts',
   'src/users/index.ts',
   'src/users/interface/controller.ts',
   'src/users/application/service.ts',
