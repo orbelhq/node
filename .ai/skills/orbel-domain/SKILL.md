@@ -22,7 +22,7 @@ rule to its `application/params.ts`.
 | `src/products/index.ts`                | The façade: what the routes and the other modules may use            |
 | `src/products/interface/controller.ts` | `ProductsController`: the methods of the routes                      |
 | `src/products/interface/response.ts`   | `ProductResponse`, the public JSON                                   |
-| `src/products/interface/contracts.ts`  | `contracts`: what each route reads and answers                       |
+| `src/products/interface/routes.ts`     | `productsRoutes(router, app)`: the endpoints, one chain each         |
 | `src/products/application/service.ts`  | `ProductsService`: `list`, `find`, `create`, `update`, `delete`      |
 | `src/products/application/params.ts`   | `CreateParams`, `UpdateParams` and `ListParams`: what a client sends |
 | `src/products/domain/product.ts`       | `Product`, the Zod schema of what is stored                          |
@@ -31,10 +31,7 @@ rule to its `application/params.ts`.
 Each file has its test at the same path of `tests/unit/`, such as `tests/unit/products/domain/product.test.ts`, and
 `tests/feature/products.test.ts` calls the routes as a client does.
 
-It writes `routes/v1/products.ts`, the function `productsRoutes(router, app)` with one line per route, and calls it in
-`routes/v1.ts`. The core `0.1.0-alpha.1`
-still writes its former layout: until its next release, move the files and the tests as `users` has them. Then run
-`bun run check`.
+It adds `productsRoutes` to the list of the last version in `routes/api.ts`. Run `bun run check` after it.
 
 - `interface/` calls `application/`, which calls `infrastructure/`; each may use `domain/`. Outside `interface/`, a module never imports `@orbel/framework` nor any HTTP: ESLint
   refuses it.

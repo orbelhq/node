@@ -97,9 +97,9 @@ says where each one keeps each concept.
 
 ## Where code goes
 
-`src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` holds the middlewares, one
-line per version and the seeds. A version is `routes/v1.ts`, one line per module, and a file per module in
-`routes/v1/`, `users.ts`, with its routes.
+`src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` is the only
+file of routes: it holds the middlewares, the seeds, and a list for each version, `const v1 = [usersRoutes]`. The endpoints
+of a module are in its interface layer. `database/seeds/` holds the fake rows of `orbel db seed`, a file per module.
 
 Every test is in `tests/`. `tests/feature/` calls the API as a client does: a file per module, `users.test.ts`, one for the
 API itself, `api.test.ts`, one for the database, `database.test.ts`. `tests/unit/` has the folders of `src/` and tests each
@@ -108,13 +108,13 @@ file alone. The tests of the settings of the tools are at the root of `tests/`.
 Each domain is a module of `src/<module>/`: a façade and four layers, always there. Other code reaches it through its
 façade only.
 
-| Part           | Path                           | Holds                                                                                                                                                                |
-| -------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Façade         | `src/<module>/index.ts`        | What other modules and the routes may use, and nothing else                                                                                                          |
-| Interface      | `src/<module>/interface/`      | The HTTP side: `controller.ts`; `response.ts`, the public JSON; `contracts.ts`, what each route reads and answers                                                    |
-| Application    | `src/<module>/application/`    | The use cases, `service.ts`, that every other module goes through; `params.ts`, the Zod schemas of what a client sends; `seed.ts`, its fake rows for `orbel db seed` |
-| Domain         | `src/<module>/domain/`         | The model, `<model>.ts`                                                                                                                                              |
-| Infrastructure | `src/<module>/infrastructure/` | The access to its table, `table.ts`                                                                                                                                  |
+| Part           | Path                           | Holds                                                                                                                  |
+| -------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Façade         | `src/<module>/index.ts`        | What other modules and the routes may use, and nothing else                                                            |
+| Interface      | `src/<module>/interface/`      | The HTTP side: `controller.ts`; `response.ts`, the public JSON; `routes.ts`, its endpoints                             |
+| Application    | `src/<module>/application/`    | The use cases, `service.ts`, that every other module goes through; `params.ts`, the Zod schemas of what a client sends |
+| Domain         | `src/<module>/domain/`         | The model, `<model>.ts`                                                                                                |
+| Infrastructure | `src/<module>/infrastructure/` | The access to its table, `table.ts`                                                                                    |
 
 - A module holds `index.ts` and its four layers, and nothing else (guard).
 - `interface/` calls `application/`, which calls `infrastructure/`; each may use `domain/`, which uses none. Outside
@@ -126,8 +126,6 @@ façade only.
   relative path out of a module, the routes or the root of `src/`, and never past its façade (`#<module>/...`).
 - Dependencies are explicit: a service receives what it uses in its constructor, at most 2 parameters.
 - No second model, repository interface or event without a need: the layers separate the code, they do not multiply it.
-- `make resource` of the core `0.1.0-alpha.1` still writes the former layout, which the guard refuses: until the next
-  release, move its files and its tests as `users` has them.
 
 ## Code
 
@@ -136,18 +134,18 @@ façade only.
   `stylisticTypeChecked`. No `any`, no non-null assertion, no enum, no parameter property: Node.js runs the code by
   stripping its types.
 - Imports are static, at the top of the file; relative imports name the file with its extension (`../service.ts`).
-- A route is its contract, from `interface/contracts.ts`, then the method of a controller that answers it:
-  `router.get('/users/{id}', contracts.show, controller.show)`, with `show: { summary, returns: UserResponse }`.
-  The contract validates the input, types the method and documents the route: `query`, `body` (a form when one of its
-  fields is a `z.file()`), `returns`, `session`, `mcp`, `use`. `{id}` and `{..._id}` are integers, any other parameter is
-  a text.
+- A route is a chain in `interface/routes.ts`, which ends with the method of a controller that answers it:
+  `router.get('/users/{id}').summary('Show a user').returns(UserResponse).handle(controller.show)`. The calls validate
+  the input, type the method and document the route: `summary`, `query`, `body` (a form when one of its fields is a
+  `z.file()`), `returns`, `requireSession`, `mcp`, `use`. Without `handle`, the route does not exist. `{id}` and
+  `{..._id}` are integers, any other parameter is a text.
 - A method of a controller is an arrow function held by the class, which names what it reads:
   `Context<UserPath, unknown, UpdateParams>`.
 - `returns` is the public JSON contract, never the model: only the fields it declares are sent. `pageOf(UserResponse)`
   answers a page with its `meta`; without `returns` the route answers 204; `created(location(id), value)` answers 201.
 - An unknown id answers 404 and a taken unique value 422 by themselves; throw `new Problem(409, '...')` for another
   error. A method that changes a resource first calls `checkPrecondition` with the resource it read.
-- `session: sessions` protects a route with `const sessions = app.sessions(Account)`, the schema of what a session holds,
+- `.requireSession(sessions)` protects a route with `const sessions = app.sessions(Account)`, the schema of what a session holds,
   and types `session.values` in the controller. `await sessions.start(values)` signs a client in and gives its `token`;
   rotate it when its rights change, end it when it signs out. `SESSION_COOKIE=true` accepts the cookie of
   `sessions.cookie(session)` too.

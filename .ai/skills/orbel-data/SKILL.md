@@ -39,6 +39,6 @@ never in the text of a query. Paginate every list; never query inside a loop: `f
 
 ## Seeds
 
-`src/<module>/application/seed.ts` creates fake rows through the service, and `routes/api.ts` declares it with
-`app.addSeeds(seedUsers)`. `src/users/application/seed.ts` is the example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
+`database/seeds/<module>.ts` creates fake rows through the service, and `routes/api.ts` declares it with
+`app.addSeeds(seedUsers)`. `database/seeds/users.ts` is the example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
 `number(1, 100)`, `boolean()`, `date()` and `pick(['draft', 'published'])`. `bunx orbel db seed` runs them.

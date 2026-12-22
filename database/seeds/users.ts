@@ -1,6 +1,6 @@
 import type { Seeder } from '@orbel/framework/store';
 
-import { UsersService } from './service.ts';
+import { UsersService } from '#users';
 
 /** Adds 20 fake users, for `bunx orbel db seed`. */
 export async function seedUsers(seeder: Seeder): Promise<void> {

@@ -20,7 +20,7 @@ readonly signIn = async ({ body }: Context<unknown, unknown, Credentials>): Prom
 
 - Check the credentials against a stored hash, never a password in clear: `scrypt` and `timingSafeEqual` of `node:crypto`. A
   wrong email and a wrong password answer the same `401`, with the same message.
-- `{ ...contracts.show, session: sessions }` in `routes/v1/<module>.ts` answers `401` without `Authorization: Bearer <token>`, and gives
+- `.requireSession(sessions)` on a route of `src/<module>/interface/routes.ts` answers `401` without `Authorization: Bearer <token>`, and gives
   `session.values` to the controller. Sign out with `await sessions.end(session)`, and call `sessions.rotate(session)` when
   the rights of the account change.
 - A token is opaque: only its SHA-256 is stored, in the cache, for `SESSION_LIFETIME` seconds.

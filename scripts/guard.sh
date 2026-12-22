@@ -43,9 +43,9 @@ for source in $(printf '%s\n' "$files" | grep -E '^src/.*\.ts$'); do
 		refuse 'A source file has no test in tests/unit/ that imports it (coverage only sees loaded files).' "$source"
 done
 
-for source in $(printf '%s\n' "$files" | grep -E '^routes/.*\.ts$'); do
+for source in $(printf '%s\n' "$files" | grep -E '^(routes|database/seeds)/.*\.ts$'); do
 	grep -qE "/$source'|\./${source#routes/}'" tests/feature/*.test.ts routes/*.ts 2>/dev/null ||
-		refuse 'Nothing loads this file of routes: import it in its version, or in routes/api.ts (coverage only sees loaded files).' "$source"
+		refuse 'Nothing loads this file: import it in routes/api.ts or in a test (coverage only sees loaded files).' "$source"
 done
 
 # The settings tests run only if these scripts stay as they are.

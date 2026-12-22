@@ -12,6 +12,6 @@ description: Use the MCP servers of an Orbel Node.js API. Use when an agent need
 
 ## In the API
 
-`mcp: true` in the contract of a route makes it a tool of `POST /mcp` for AI agents: `GET /v1/products` becomes the tool
+`.mcp()` on a route makes it a tool of `POST /mcp` for AI agents: `GET /v1/products` becomes the tool
 `get_v1_products`, whose arguments are the path parameters, the query and the fields of the body. A call goes through the
 same middlewares, validation, session and controller as an HTTP request. Expose only what an agent should do.

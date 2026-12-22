@@ -5,15 +5,15 @@ description: Shape what an endpoint of an Orbel Node.js API returns (public JSON
 
 # Shape a response
 
-| Return                                          | Answer                                            |
-| ----------------------------------------------- | ------------------------------------------------- |
-| a model, with `returns: ProductResponse`        | `200`, or `201` to a `POST`, with `{"data": ...}` |
-| a page, with `returns: pageOf(ProductResponse)` | `200` with `data` and `meta`                      |
-| `created(location(product.id), product)`        | `201` with `Location`                             |
-| nothing, without `returns`                      | `204`                                             |
-| `throw new Problem(409, 'Already published.')`  | A problem document (RFC 9457)                     |
+| Return                                           | Answer                                            |
+| ------------------------------------------------ | ------------------------------------------------- |
+| a model, with `.returns(ProductResponse)`        | `200`, or `201` to a `POST`, with `{"data": ...}` |
+| a page, with `.returns(pageOf(ProductResponse))` | `200` with `data` and `meta`                      |
+| `created(location(product.id), product)`         | `201` with `Location`                             |
+| nothing, without `returns`                       | `204`                                             |
+| `throw new Problem(409, 'Already published.')`   | A problem document (RFC 9457)                     |
 
-`returns` of the contract is the public JSON, never the model: `ProductResponse`, in `src/<module>/interface/response.ts`, is a
+What `returns` takes is the public JSON, never the model: `ProductResponse`, in `src/<module>/interface/response.ts`, is a
 Zod schema that lists the public fields. A field that it does not list is never sent, so the model can change without
 breaking the clients.
 

@@ -2,17 +2,18 @@ import { App, type Router } from '@orbel/framework';
 import { type Client, client, testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
+import { CreateParams, UpdateParams } from '../../../../src/users/application/params.ts';
 import { UsersService } from '../../../../src/users/application/service.ts';
-import { contracts } from '../../../../src/users/interface/contracts.ts';
 import { UsersController } from '../../../../src/users/interface/controller.ts';
+import { UserResponse } from '../../../../src/users/interface/response.ts';
 
 const ada = { email: 'ada@example.com', name: 'Ada' };
 
 function declare(router: Router, controller: UsersController): void {
-  router.get('/users/{id}', contracts.show, controller.show);
-  router.post('/users', contracts.create, controller.create);
-  router.patch('/users/{id}', contracts.update, controller.update);
-  router.delete('/users/{id}', contracts.delete, controller.delete);
+  router.get('/users/{id}').returns(UserResponse).handle(controller.show);
+  router.post('/users').body(CreateParams).returns(UserResponse).handle(controller.create);
+  router.patch('/users/{id}').body(UpdateParams).returns(UserResponse).handle(controller.update);
+  router.delete('/users/{id}').handle(controller.delete);
 }
 
 /** A client of the controller alone, where Ada was created. */

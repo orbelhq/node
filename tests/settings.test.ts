@@ -31,9 +31,9 @@ test('tsconfig.json allows neither unreachable code, unused labels nor unchecked
   expect([allowUnreachableCode, allowUnusedLabels, skipLibCheck]).toEqual([false, false, false]);
 });
 
-test('tsconfig.json checks src, routes, tests and the root files, and excludes nothing', () => {
+test('tsconfig.json checks src, routes, database, tests and the root files, and excludes nothing', () => {
   expect([tsconfig.include, Object.keys(tsconfig)]).toEqual([
-    ['src', 'routes', 'tests', '*.ts'],
+    ['src', 'routes', 'database', 'tests', '*.ts'],
     ['compilerOptions', 'include'],
   ]);
 });
