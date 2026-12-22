@@ -1,15 +1,30 @@
-# Orbel for Node.js — skeleton
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/art/orbel-logotype-reverse.svg">
+    <img src=".github/art/orbel-logotype.svg" alt="Orbel" width="260">
+  </picture>
+</p>
 
-The starting point of an Orbel API in TypeScript: a versioned, validated and documented JSON API, with a first module to
-copy. The core is [orbelhq/node-framework](https://github.com/orbelhq/node-framework).
+<p align="center"><strong>Ship APIs at the speed of thought.</strong></p>
 
-This is an alpha: the API of the framework may still change.
+<p align="center">
+  <a href="https://github.com/orbelhq/node/actions/workflows/ci.yml"><img src="https://github.com/orbelhq/node/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
+</p>
 
-## Getting started
+## About Orbel
+
+This is the starting point of a new API with [Orbel for Node.js](https://github.com/orbelhq/node-framework), a small,
+open source framework for JSON APIs. It comes with an example `users` module, its tests and a Docker setup, so you can
+run your API and add your own endpoints right away.
+
+> **Warning:** Version 0.x is an alpha: its API may still change. It is not ready for production.
+
+## Getting Started
 
 You need Node.js 26 or later, which runs the API, and [Bun](https://bun.sh) 1.5, which installs and tests it.
 
-```sh
+```bash
 git clone https://github.com/orbelhq/node my-api
 cd my-api
 bun install            # also installs the git hooks
@@ -19,7 +34,7 @@ bun run dev
 
 Then try it:
 
-```sh
+```bash
 curl localhost:8000/v1/users -H 'Content-Type: application/json' \
   -d '{"email": "ada@example.com", "name": "Ada"}'
 curl 'localhost:8000/v1/users?sort=-id'
@@ -28,9 +43,30 @@ curl localhost:8000/openapi.json
 
 http://localhost:8000/docs shows every route in a browser, with a form that sends a request to it.
 
-## Adding a resource
+## Project Structure
 
-```sh
+| Path                        | What it holds                                                  |
+| --------------------------- | -------------------------------------------------------------- |
+| `routes/api.ts`             | The middlewares, and one line per version                      |
+| `routes/v1.ts`              | The routes of version 1, a function per module                 |
+| `src/users/index.ts`        | The façade: what the routes and the other modules use          |
+| `src/users/interface/`      | The controller and the public JSON                             |
+| `src/users/application/`    | The use cases, their validated params and the fake rows        |
+| `src/users/domain/`         | The model                                                      |
+| `src/users/infrastructure/` | The access to the table                                        |
+| `database/migrations/`      | The tables of the database, one `.sql` file per change         |
+| `.ai/skills/`               | What an AI agent reads to add a module, a route or a migration |
+| `tests/feature/`            | The tests that call the API, a file per module                 |
+| `tests/unit/`               | The tests of each file of `src/`, at the same path             |
+| `src/main.ts`               | The process: reads the environment, serves until SIGTERM       |
+| `src/orbel.ts`              | The command `orbel` of the project                             |
+
+[AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents.
+`bun run check` verifies the work, as CI does.
+
+## Adding a Resource
+
+```bash
 bunx orbel make resource Product name:string price:number
 ```
 
@@ -41,7 +77,7 @@ move the files and the tests as `users` has them. A field is a `string`, `email`
 
 When the API is designed first, write its OpenAPI document in JSON, then:
 
-```sh
+```bash
 bunx orbel make api openapi.json
 ```
 
@@ -68,7 +104,7 @@ the modules that exist alone, and says what it could not write, and why.
 
 Add `--json` to any command for an output that a program reads.
 
-## From JSON files to a database
+## From JSON Files to a Database
 
 The API starts with one JSON file per table, in `storage/data`: nothing to install, and a new field needs no migration.
 One process at a time writes them. When the model settles, move to a database without a change of the code:
@@ -77,8 +113,8 @@ One process at a time writes them. When the model settles, move to a database wi
 2. Set `STORAGE_DRIVER=database` and `DATABASE_URL` in `.env`.
 3. Run `bunx orbel migrate`. The rows of the JSON files stay where they are: they are not copied.
 
-SQLite is included in Node.js. For PostgreSQL or MySQL, install its driver (`bun add pg` or `bun add mysql2`), give it to
-the API in `routes/api.ts`, and write the migrations in its SQL:
+SQLite is included in Node.js. For PostgreSQL or MySQL, install its driver (`bun add pg` or `bun add mysql2`), give it
+to the API in `routes/api.ts`, and write the migrations in its SQL:
 
 ```ts
 import { postgres } from '@orbel/framework/postgres';
@@ -94,9 +130,9 @@ const app = new App(config, [postgres]);
 
 A MySQL server without TLS on your computer also needs `?allowPublicKeyRetrieval=true` at the end of `DATABASE_URL`.
 
-## In a container
+## In a Container
 
-```sh
+```bash
 docker compose up --build
 ```
 
@@ -104,27 +140,32 @@ The API answers on http://localhost:8000 with the settings of `.env`, as a user 
 in a volume. Without `.env`, it runs in production mode. With a
 database, apply the migrations with `docker compose run --rm api node src/orbel.ts migrate`.
 
-## Where things are
+## Before Going Online
 
-| Path                        | Holds                                                          |
-| --------------------------- | -------------------------------------------------------------- |
-| `routes/api.ts`             | The middlewares, and one line per version                      |
-| `routes/v1.ts`              | The routes of version 1, a function per module                 |
-| `src/users/index.ts`        | The façade: what the routes and the other modules use          |
-| `src/users/interface/`      | The controller and the public JSON                             |
-| `src/users/application/`    | The use cases, their validated params and the fake rows        |
-| `src/users/domain/`         | The model                                                      |
-| `src/users/infrastructure/` | The access to the table                                        |
-| `database/migrations/`      | The tables of the database, one `.sql` file per change         |
-| `.ai/skills/`               | What an AI agent reads to add a module, a route or a migration |
-| `tests/feature/`            | The tests that call the API, a file per module                 |
-| `tests/unit/`               | The tests of each file of `src/`, at the same path             |
-| `src/main.ts`               | The process: reads the environment, serves until SIGTERM       |
-| `src/orbel.ts`              | The command `orbel` of the project                             |
+The users routes of `routes/v1.ts` are an example, open to anyone: protect those that change data with a session, or
+remove them. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how.
 
-[AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents.
-`bun run check` verifies the work, as CI does.
+## Documentation
+
+The guide on [orbelhq.com](https://orbelhq.com) covers PHP and Go today; the one for Node.js is not written yet. Until
+then, the skills of [`.ai/skills/`](.ai/skills) explain each task, and the [README of the
+core](https://github.com/orbelhq/node-framework#readme) lists its features.
+
+## Contributing
+
+Thank you for considering contributing to Orbel! Read the [contribution guide](CONTRIBUTING.md). Questions, bugs and
+ideas go to the [issues of php-framework](https://github.com/orbelhq/php-framework/issues), whatever the language.
+
+## Code of Conduct
+
+To keep the Orbel community welcoming to all, please read and respect the
+[Code of Conduct](https://github.com/orbelhq/.github/blob/main/CODE_OF_CONDUCT.md).
+
+## Security Vulnerabilities
+
+Please do not open a public issue for a security problem: follow the
+[security policy](https://github.com/orbelhq/node-framework/security/policy).
 
 ## License
 
-[MIT](LICENSE)
+Orbel is open source software licensed under the [MIT license](LICENSE).
