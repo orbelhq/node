@@ -98,27 +98,31 @@ says where each one keeps each concept.
 ## Where code goes
 
 `src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` holds the middlewares, one
-line per version and the seeds, `routes/v1.ts` one line per module, and `routes/<module>.ts` the routes of a module, one line each.
-Each domain is a module of `src/<module>/`; other code reaches it through its façade only.
+line per version and the seeds. A version has one file, `routes/v1.ts`, with all its routes: a function per module, that
+`v1` calls. `routes/<module>.test.ts` calls them as a client does.
+Each domain is a module of `src/<module>/`: a façade and four layers, always there. Other code reaches it through its
+façade only.
 
-| Part      | Path                      | Holds                                                              |
-| --------- | ------------------------- | ------------------------------------------------------------------ |
-| Façade    | `src/<module>/index.ts`   | What other modules and the routes may use, and nothing else        |
-| Model     | `src/<module>/<model>.ts` | What is stored                                                     |
-| Params    | `src/<module>/params.ts`  | The Zod schemas of what a client sends                             |
-| Service   | `src/<module>/service.ts` | Reads and changes the model; every other module goes through it    |
-| Seed      | `src/<module>/seed.ts`    | Its fake rows for `orbel db seed`, created by the service          |
-| Interface | `src/<module>/interface/` | The HTTP side: `controller.ts`, and `response.ts`, the public JSON |
+| Part           | Path                           | Holds                                                                                                                                                                |
+| -------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Façade         | `src/<module>/index.ts`        | What other modules and the routes may use, and nothing else                                                                                                          |
+| Interface      | `src/<module>/interface/`      | The HTTP side: `controller.ts`; `response.ts`, the public JSON; `contracts.ts`, what each route reads and answers                                                    |
+| Application    | `src/<module>/application/`    | The use cases, `service.ts`, that every other module goes through; `params.ts`, the Zod schemas of what a client sends; `seed.ts`, its fake rows for `orbel db seed` |
+| Domain         | `src/<module>/domain/`         | The model, `<model>.ts`                                                                                                                                              |
+| Infrastructure | `src/<module>/infrastructure/` | The access to its table, `table.ts`                                                                                                                                  |
 
-- A module has no folder but `interface/` (guard).
-- The controller calls the service, never the reverse. Outside `interface/` and the façade, a module knows nothing of
+- A module holds `index.ts`, its test and its four layers, and nothing else (guard).
+- `interface/` calls `application/`, which calls `infrastructure/`; each may use `domain/`, which uses none. Outside
+  `interface/` and the façade, a module knows nothing of
   HTTP: no `http`, `http2`, `https`, `net` or `tls` module (with or without `node:`), no `@orbel/framework`, no `fetch`,
-  `Headers`, `Request` or `Response`, no import of `./interface/`. It may use `zod`,
+  `Headers`, `Request` or `Response`. It may use `zod`,
   `@orbel/framework/store`, and `@orbel/framework/database` with `kysely` for a query that a table does not have.
 - A module is imported as `#<module>` (the `imports` map of `package.json` points it at the façade), never by a
   relative path out of a module, the routes or the root of `src/`, and never past its façade (`#<module>/...`).
 - Dependencies are explicit: a service receives what it uses in its constructor, at most 2 parameters.
-- A folder is created with its first file: no empty layer.
+- No second model, repository interface or event without a need: the layers separate the code, they do not multiply it.
+- `make resource` of the core `0.1.0-alpha.1` still writes the former layout, which the guard refuses: until the next
+  release, move its files as `users` has them.
 
 ## Code
 
@@ -127,8 +131,8 @@ Each domain is a module of `src/<module>/`; other code reaches it through its fa
   `stylisticTypeChecked`. No `any`, no non-null assertion, no enum, no parameter property: Node.js runs the code by
   stripping its types.
 - Imports are static, at the top of the file; relative imports name the file with its extension (`../service.ts`).
-- A route is its contract, then the method of a controller that answers it:
-  `router.get('/users/{id}', { summary, returns: UserResponse }, users.show)`.
+- A route is its contract, from `interface/contracts.ts`, then the method of a controller that answers it:
+  `router.get('/users/{id}', contracts.show, controller.show)`, with `show: { summary, returns: UserResponse }`.
   The contract validates the input, types the method and documents the route: `query`, `body` (a form when one of its
   fields is a `z.file()`), `returns`, `session`, `mcp`, `use`. `{id}` and `{..._id}` are integers, any other parameter is
   a text.

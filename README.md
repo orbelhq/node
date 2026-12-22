@@ -34,8 +34,9 @@ http://localhost:8000/docs shows every route in a browser, with a form that send
 bunx orbel make resource Product name:string price:number
 ```
 
-This writes the module `src/products/`, with its model, params, service and controller, and its routes
-`routes/products.ts`, all with their tests, and adds them to version 1. A field is a `string`, `email`, `url`, `uuid`,
+This writes the module `src/products/`, with its controller, service, params, model and table, and its routes in
+`routes/v1.ts`, all with their tests. The core `0.1.0-alpha.1` still writes its former layout: until the next release,
+move the files as `src/users/` has them. A field is a `string`, `email`, `url`, `uuid`,
 `date`, `datetime`, `integer`, `number` or `boolean`.
 
 When the API is designed first, write its OpenAPI document in JSON, then:
@@ -105,17 +106,19 @@ database, apply the migrations with `docker compose run --rm api node src/orbel.
 
 ## Where things are
 
-| Path                   | Holds                                                               |
-| ---------------------- | ------------------------------------------------------------------- |
-| `routes/api.ts`        | The middlewares, and one line per version                           |
-| `routes/v1.ts`         | Version 1: one line per module                                      |
-| `routes/users.ts`      | The routes of the users: one line per route                         |
-| `src/users/`           | The model `user.ts`, its validated `params.ts` and its `service.ts` |
-| `src/users/interface/` | The controller and the public JSON                                  |
-| `database/migrations/` | The tables of the database, one `.sql` file per change              |
-| `.ai/skills/`          | What an AI agent reads to add a module, a route or a migration      |
-| `src/main.ts`          | The process: reads the environment, serves until SIGTERM            |
-| `src/orbel.ts`         | The command `orbel` of the project                                  |
+| Path                        | Holds                                                          |
+| --------------------------- | -------------------------------------------------------------- |
+| `routes/api.ts`             | The middlewares, and one line per version                      |
+| `routes/v1.ts`              | The routes of version 1, a function per module                 |
+| `src/users/index.ts`        | The façade: what the routes and the other modules use          |
+| `src/users/interface/`      | The controller and the public JSON                             |
+| `src/users/application/`    | The use cases, their validated params and the fake rows        |
+| `src/users/domain/`         | The model                                                      |
+| `src/users/infrastructure/` | The access to the table                                        |
+| `database/migrations/`      | The tables of the database, one `.sql` file per change         |
+| `.ai/skills/`               | What an AI agent reads to add a module, a route or a migration |
+| `src/main.ts`               | The process: reads the environment, serves until SIGTERM       |
+| `src/orbel.ts`              | The command `orbel` of the project                             |
 
 [AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents.
 `bun run check` verifies the work, as CI does.

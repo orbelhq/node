@@ -12,24 +12,27 @@ bunx orbel make resource Product name:string price:number in_stock:boolean
 Design first: when the contract is already an OpenAPI document in JSON, `bunx orbel make api openapi.json` writes a module
 for each `POST /v1/products` in it, with the fields and the bounds of its body. A line `Not written` gives the path and
 the rule that the code would not follow, such as a free `pattern`: write that module with `make resource`, then add the
-rule to its `params.ts`.
+rule to its `application/params.ts`.
 
 `make resource` writes the module from the name of its model in PascalCase and its fields (`string`, `email`, `url`, `uuid`, `date`,
 `datetime`, `integer`, `number` or `boolean`), each file with its test:
 
 | File                                   | Holds                                                                |
 | -------------------------------------- | -------------------------------------------------------------------- |
-| `src/products/product.ts`              | `Product`, the Zod schema of what is stored                          |
-| `src/products/params.ts`               | `CreateParams`, `UpdateParams` and `ListParams`: what a client sends |
-| `src/products/service.ts`              | `ProductsService`: `list`, `find`, `create`, `update`, `delete`      |
+| `src/products/index.ts`                | The façade: what the routes and the other modules may use            |
 | `src/products/interface/controller.ts` | `ProductsController`: the methods of the routes                      |
 | `src/products/interface/response.ts`   | `ProductResponse`, the public JSON                                   |
-| `src/products/index.ts`                | The façade: what the routes and the other modules may use            |
-| `routes/products.ts`                   | `productsRoutes(router, app)`: one contract per route                |
+| `src/products/interface/contracts.ts`  | `contracts`: what each route reads and answers                       |
+| `src/products/application/service.ts`  | `ProductsService`: `list`, `find`, `create`, `update`, `delete`      |
+| `src/products/application/params.ts`   | `CreateParams`, `UpdateParams` and `ListParams`: what a client sends |
+| `src/products/domain/product.ts`       | `Product`, the Zod schema of what is stored                          |
+| `src/products/infrastructure/table.ts` | `productsTable(storage)`: the access to the table                    |
 
-It adds `productsRoutes(router, app)` to `routes/v1.ts`. Run `bun run check` after it.
+It adds the function `productsRoutes(router, app)`, one line per route, to `routes/v1.ts`. The core `0.1.0-alpha.1`
+still writes its former layout: until its next release, move the files as `src/users/` has them. Then run
+`bun run check`.
 
-- The controller calls the service. Outside `interface/`, a module never imports `@orbel/framework` nor any HTTP: ESLint
+- `interface/` calls `application/`, which calls `infrastructure/`; each may use `domain/`. Outside `interface/`, a module never imports `@orbel/framework` nor any HTTP: ESLint
   refuses it.
 - Another module reaches the products through `ProductsService` of `#products`, received in its constructor:
   `new OrdersService(storage, products)`. It never opens the table `products`.

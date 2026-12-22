@@ -1,7 +1,8 @@
 import type { Page, PageRequest, Storage, Table } from '@orbel/framework/store';
 
+import type { User } from '../domain/user.ts';
+import { usersTable } from '../infrastructure/table.ts';
 import type { CreateParams, ListParams, UpdateParams } from './params.ts';
-import { User } from './user.ts';
 
 /**
  * Reads and changes the users. Every other module goes through it. An unknown id is a `MissingRowError`, which the API
@@ -11,7 +12,7 @@ export class UsersService {
   readonly #table: Table<User>;
 
   constructor(storage: Storage) {
-    this.#table = storage.table('users', User, { unique: ['email'] });
+    this.#table = usersTable(storage);
   }
 
   list(page: PageRequest, { name, sort }: ListParams): Promise<Page<User>> {

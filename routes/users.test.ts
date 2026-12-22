@@ -2,7 +2,7 @@ import { App } from '@orbel/framework';
 import { type Client, client, testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
-import { usersRoutes } from './users.ts';
+import { v1 } from './v1.ts';
 
 const ada = { email: 'ada@example.com', name: 'Ada' };
 
@@ -10,7 +10,7 @@ const ada = { email: 'ada@example.com', name: 'Ada' };
 async function apiWithAda(): Promise<Client> {
   const app = new App(testConfig());
 
-  app.version(1, usersRoutes);
+  app.version(1, v1);
   await client(app).post('/v1/users', ada);
 
   return client(app);

@@ -27,11 +27,13 @@ const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--excl
   .filter(Boolean);
 const layers = [
   'src/main.ts',
-  'routes/users.ts',
+  'routes/v1.ts',
   'src/users/index.ts',
   'src/users/interface/controller.ts',
-  'src/users/service.ts',
-  'src/users/service.test.ts',
+  'src/users/application/service.ts',
+  'src/users/application/service.test.ts',
+  'src/users/domain/user.ts',
+  'src/users/infrastructure/table.ts',
 ];
 const paths = [...new Set([...tracked, ...layers])];
 const canonical = await resolve('src/users/interface/controller.ts');

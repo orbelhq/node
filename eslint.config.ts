@@ -1,6 +1,7 @@
 // The limits of AGENTS.md. `bun run lint` fails on any issue and tests/eslint-config.test.ts pins every value below:
 // loosening one fails the tests.
 import js from '@eslint/js';
+import type { Linter } from 'eslint';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
@@ -98,7 +99,7 @@ const moduleImports = [
 const leaveModule = { group: ['../*'], message: facadeMessage };
 const enterModule = { group: ['./*/**'], message: facadeMessage };
 
-// The model, the params and the service know nothing of HTTP: the interface layer calls them, never the reverse.
+// The interface layer calls the application, which calls the infrastructure; each may use the domain, which uses none.
 const httpMessage = 'Only interface/ knows HTTP in a module (AGENTS.md, Where code goes).';
 const httpModules = ['http', 'http2', 'https', 'net', 'tls', '@orbel/framework'];
 const httpImports = [...httpModules, ...httpModules.slice(0, 5).map((name) => `node:${name}`)].map((name) => ({
@@ -106,7 +107,30 @@ const httpImports = [...httpModules, ...httpModules.slice(0, 5).map((name) => `n
   message: httpMessage,
 }));
 const httpGlobals = ['fetch', 'Headers', 'Request', 'Response'].map((name) => ({ name, message: httpMessage }));
-const interfaceLayer = { group: ['./interface/**'], message: httpMessage };
+const layersOver: Record<string, string[]> = {
+  application: ['interface'],
+  domain: ['interface', 'application', 'infrastructure'],
+  infrastructure: ['interface', 'application'],
+};
+
+/** What a layer never imports: the layers that it does not call. */
+function refusedLayers(layers: string[]) {
+  return {
+    group: layers.map((layer) => `../${layer}/**`),
+    message: 'A layer calls only those under it (AGENTS.md, Where code goes).',
+  };
+}
+
+const innerLayers = Object.entries(layersOver).map(([layer, over]): Linter.Config => ({
+  files: [`src/*/${layer}/*.ts`],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      { paths: [...runtimeImports, ...httpImports], patterns: [...moduleImports, refusedLayers(over)] },
+    ],
+    'no-restricted-globals': ['error', ...runtimeGlobals, ...httpGlobals],
+  },
+}));
 
 export default defineConfig(
   {
@@ -148,19 +172,17 @@ export default defineConfig(
   {
     files: ['src/*/*.ts'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        { paths: [...runtimeImports, ...httpImports], patterns: [...moduleImports, leaveModule, interfaceLayer] },
-      ],
-      'no-restricted-globals': ['error', ...runtimeGlobals, ...httpGlobals],
+      'no-restricted-imports': ['error', { paths: runtimeImports, patterns: [...moduleImports, leaveModule] }],
     },
   },
   {
-    // The façade shows both sides of the module.
-    files: ['src/*/index.ts'],
+    files: ['src/*/interface/*.ts'],
     rules: {
-      'no-restricted-imports': ['error', { paths: runtimeImports, patterns: [...moduleImports, leaveModule] }],
-      'no-restricted-globals': ['error', ...runtimeGlobals],
+      'no-restricted-imports': [
+        'error',
+        { paths: runtimeImports, patterns: [...moduleImports, refusedLayers(['infrastructure'])] },
+      ],
     },
   },
+  innerLayers,
 );

@@ -1,5 +1,4 @@
+export { seedUsers } from './application/seed.ts';
+export { UsersService } from './application/service.ts';
+export { contracts } from './interface/contracts.ts';
 export { UsersController } from './interface/controller.ts';
-export { UserResponse } from './interface/response.ts';
-export { CreateParams, ListParams, UpdateParams } from './params.ts';
-export { seedUsers } from './seed.ts';
-export { UsersService } from './service.ts';

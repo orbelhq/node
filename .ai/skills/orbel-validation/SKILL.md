@@ -5,7 +5,7 @@ description: Validate the input of an Orbel Node.js endpoint with Zod. Use when 
 
 # Validate input
 
-The input is a Zod schema of `src/<module>/params.ts`, given to the contract of the route as `query` or `body`:
+The input is a Zod schema of `src/<module>/application/params.ts`, given to the contract of the route as `query` or `body`:
 
 ```ts
 export const CreateParams = z.object({
@@ -42,7 +42,7 @@ export class PhotosService {
   readonly #uploads: Uploads;
 
   constructor(storage: Storage, uploads: Uploads) {
-    this.#table = storage.table('photos', Photo);
+    this.#table = photosTable(storage);
     this.#uploads = uploads;
   }
 
