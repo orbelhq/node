@@ -19,6 +19,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `.ai/skills`, what an AI agent reads for each kind of work, with `bunx orbel ai install`, and `.mcp.json`, which starts
   `orbel mcp`.
 - `.env.example`, and `.env.test` for the tests.
+- `UPLOAD_PATH`, the folder of the files that the clients send, `storage/uploads` by default.
 - The cache and the sessions in files of `storage/cache`, set by `CACHE_PATH`, `SESSION_LIFETIME` and `SESSION_COOKIE`.
 - `docker compose up`, which runs the API in a container, with its database, its cache and its sessions in a volume.
 - `bunx orbel`, the command of the project: `routes`, `openapi`, `check`, `serve`, `up`, `version new` and more.
