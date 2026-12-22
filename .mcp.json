@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "orbel": {
+      "command": "node",
+      "args": ["--env-file-if-exists=.env", "src/orbel.ts", "mcp"]
+    }
+  }
+}
