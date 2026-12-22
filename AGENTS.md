@@ -146,8 +146,6 @@ clear` empties it, sessions included.
 - Security: every value of a client is validated before the controller runs; SQL goes through Kysely or placeholders; a secret
   never reaches a log or a response; errors reach the client as problem details (RFC 9457) without internals.
 - Big O: paginate every list; never query inside a loop.
-- `vendor/` holds the package of the core until it is published on npm. Never edit it: `sh scripts/pack.sh <folder>` in
-  `orbelhq/node-framework` builds it.
 
 ## Skills
 

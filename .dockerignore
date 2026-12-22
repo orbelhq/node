@@ -2,7 +2,6 @@
 *
 !package.json
 !bun.lock
-!vendor
 !src
 !routes
 !database
