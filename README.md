@@ -48,6 +48,7 @@ This writes the module `src/products/`, with its model, params, service and cont
 | `bunx orbel check`                                   | Run every check, as `bun run check` does            |
 | `bunx orbel serve`                                   | Serve the API                                       |
 | `bunx orbel migrate`                                 | Apply the migrations of `database/migrations`       |
+| `bunx orbel db seed`                                 | Fill the tables with fake rows                      |
 | `bunx orbel make migration create_products`          | Write the next migration                            |
 | `bunx orbel up`                                      | Start the API with Docker                           |
 | `bunx orbel version new`                             | Start the next version of the API from the last one |

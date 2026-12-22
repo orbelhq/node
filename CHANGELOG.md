@@ -15,6 +15,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `bun run dev` and `bun run start`, which run the API on Node.js.
 - The users in JSON files of `storage/data`, or in a database with `STORAGE_DRIVER=database` and `DATABASE_URL`: the first
   migration is `database/migrations/0001_create_users.sql`.
+- `bunx orbel db seed`, which adds 20 fake users from `src/users/seed.ts`.
 - `.env.example`, and `.env.test` for the tests.
 - The cache and the sessions in files of `storage/cache`, set by `CACHE_PATH`, `SESSION_LIFETIME` and `SESSION_COOKIE`.
 - `docker compose up`, which runs the API in a container, with its database, its cache and its sessions in a volume.

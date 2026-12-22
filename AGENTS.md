@@ -83,8 +83,8 @@ These cannot be checked by a tool; the reviewer refuses the pull request:
 
 ## Where code goes
 
-`src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` holds the middlewares and one
-line per version, `routes/v1.ts` one line per module, and `routes/<module>.ts` the routes of a module, one line each.
+`src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` holds the middlewares, one
+line per version and the seeds, `routes/v1.ts` one line per module, and `routes/<module>.ts` the routes of a module, one line each.
 Each domain is a module of `src/<module>/`; other code reaches it through its façade only.
 
 | Part      | Path                      | Holds                                                              |
@@ -93,6 +93,7 @@ Each domain is a module of `src/<module>/`; other code reaches it through its fa
 | Model     | `src/<module>/<model>.ts` | What is stored                                                     |
 | Params    | `src/<module>/params.ts`  | The Zod schemas of what a client sends                             |
 | Service   | `src/<module>/service.ts` | Reads and changes the model; every other module goes through it    |
+| Seed      | `src/<module>/seed.ts`    | Its fake rows for `orbel db seed`, created by the service          |
 | Interface | `src/<module>/interface/` | The HTTP side: `controller.ts`, and `response.ts`, the public JSON |
 
 - A module has no folder but `interface/` (guard).
