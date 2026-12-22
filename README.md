@@ -38,6 +38,15 @@ This writes the module `src/products/`, with its model, params, service and cont
 `routes/products.ts`, all with their tests, and adds them to version 1. A field is a `string`, `email`, `url`, `uuid`,
 `date`, `datetime`, `integer`, `number` or `boolean`.
 
+When the API is designed first, write its OpenAPI document in JSON, then:
+
+```sh
+bunx orbel make api openapi.json
+```
+
+This writes the same module for each `POST /v1/products` of the document, with the fields of its JSON body. It leaves
+the modules that exist alone, and says what it could not write, and why.
+
 ## Commands
 
 | Command                                              | What it does                                                        |

@@ -22,7 +22,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - The cache and the sessions in files of `storage/cache`, set by `CACHE_PATH`, `SESSION_LIFETIME` and `SESSION_COOKIE`.
 - `docker compose up`, which runs the API in a container, with its database, its cache and its sessions in a volume.
 - `bunx orbel`, the command of the project: `routes`, `openapi`, `check`, `serve`, `up`, `version new` and more.
-- `bunx orbel make resource`, which writes a module, its routes and its tests.
+- `bunx orbel make resource`, which writes a module, its routes and its tests, and `bunx orbel make api openapi.json`, which
+  does it for each resource of an OpenAPI document.
 - The package of the core, `0.1.0-alpha.1`, in `vendor/` until it is published on npm: with sessions, the page `/docs`,
   gzip, a cache, files in a form and routes as tools for AI agents.
 - The rules of the project (`AGENTS.md`) and the checks that enforce them: `bun run check`, git hooks and CI.

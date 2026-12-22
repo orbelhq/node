@@ -20,6 +20,7 @@ cause, never as passed.
 | One step                                              | `bun run format`, `types`, `lint`, `guard`, `test`, `audit` |
 | Format                                                | `bunx prettier --write .`                                   |
 | Write a module, its routes and its tests              | `bunx orbel make resource Product name:string`              |
+| Write the modules of an OpenAPI document              | `bunx orbel make api openapi.json`                          |
 | List the routes, with their input for a program       | `bunx orbel routes`, with `--json`                          |
 | Give the skills of `.ai/skills` to your AI agent      | `bunx orbel ai install`                                     |
 | Start or deprecate a version of the API               | `bunx orbel version new`, `bunx orbel version deprecate 1`  |

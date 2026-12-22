@@ -57,7 +57,7 @@
 
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
 
-    "@orbel/framework": ["@orbel/framework@vendor/orbel-framework-0.1.0-alpha.1.tgz", { "peerDependencies": { "kysely": "^0.29.10", "mysql2": "^3.27.0", "pg": "^8.23.1", "zod": "^4.6.7" }, "optionalPeers": ["mysql2", "pg"], "bin": { "orbel": "./src/console/orbel.js" } }, "sha512-ocffG6A/8T7KZLU815jCWqXa6XMV4++kLt4wSEsABC1dfnpw/5wmD1GR8f9IWMFNc+v1SbA+0/e9m7kG+8PVvQ=="],
+    "@orbel/framework": ["@orbel/framework@vendor/orbel-framework-0.1.0-alpha.1.tgz", { "peerDependencies": { "kysely": "^0.29.10", "mysql2": "^3.27.0", "pg": "^8.23.1", "zod": "^4.6.7" }, "optionalPeers": ["mysql2", "pg"], "bin": { "orbel": "./src/console/orbel.js" } }, "sha512-7qlDSJRS+R2y21Tah+fEae99f0L9uR7/6ndcFT0m7VIPl9oX2bAYqhkCluOeFkOem32AEUdrlUMcb2JyWs52Pg=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
