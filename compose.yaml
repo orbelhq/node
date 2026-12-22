@@ -1,4 +1,4 @@
-# The API on http://localhost:8000, with its database in a volume.
+# The API on http://localhost:8000, with its data in a volume.
 services:
   api:
     build: .

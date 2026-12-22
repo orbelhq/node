@@ -21,7 +21,7 @@ async function controllerWithAda(): Promise<Client> {
   const app = new App(testConfig());
 
   app.version(1, (router) => {
-    declare(router, new UsersController(new UsersService(app.database)));
+    declare(router, new UsersController(new UsersService(app.storage)));
   });
   await client(app).post('/v1/users', ada);
 

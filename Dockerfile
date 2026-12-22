@@ -11,6 +11,7 @@ COPY --from=packages /app/node_modules node_modules
 COPY package.json ./
 COPY src src
 COPY routes routes
+COPY database database
 RUN mkdir storage && chown node:node storage
 USER node
 # Every interface of the container: compose.yaml publishes the port on this computer only.

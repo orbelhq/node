@@ -98,8 +98,8 @@ Each domain is a module of `src/<module>/`; other code reaches it through its fa
 - A module has no folder but `interface/` (guard).
 - The controller calls the service, never the reverse. Outside `interface/` and the façade, a module knows nothing of
   HTTP: no `http`, `http2`, `https`, `net` or `tls` module (with or without `node:`), no `@orbel/framework`, no `fetch`,
-  `Headers`, `Request` or `Response`, no import of `./interface/`. It may use `zod` and
-  `@orbel/framework/database`.
+  `Headers`, `Request` or `Response`, no import of `./interface/`. It may use `zod`,
+  `@orbel/framework/store`, and `@orbel/framework/database` with `kysely` for a query that a table does not have.
 - A module is imported as `#<module>` (the `imports` map of `package.json` points it at the façade), never by a
   relative path out of a module, the routes or the root of `src/`, and never past its façade (`#<module>/...`).
 - Dependencies are explicit: a service receives what it uses in its constructor, at most 2 parameters.
@@ -131,11 +131,14 @@ Each domain is a module of `src/<module>/`; other code reaches it through its fa
 clear` empties it, sessions included.
 - `mcp: true` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able
   to do.
-- The database is SQLite, through `node:sqlite`: its calls are synchronous. A row is a JSON document, so a new field
-  needs no migration; give the older rows a value where the code reads it.
+- A model is a Zod schema with its `id`, and `storage.table('users', User, { unique: ['email'] })` reads and writes its
+  rows: every call is awaited. The rows live in JSON files of `storage/data`, or in the database with
+  `STORAGE_DRIVER=database`: the code is the same, so never read these files or test the driver.
+- A new field needs a value in the older rows: `.default(...)` or `.optional()` in the model, and a migration for the
+  database (`bunx orbel make migration add_age_to_users`, then `bunx orbel migrate`). Never change an applied migration.
 - Split a function by what it decides, never into one-call wrappers. Names say the role. A TSDoc comment on every
   exported name says what the code cannot.
-- Security: every value of a client is validated before the controller runs; SQL goes through placeholders; a secret
+- Security: every value of a client is validated before the controller runs; SQL goes through Kysely or placeholders; a secret
   never reaches a log or a response; errors reach the client as problem details (RFC 9457) without internals.
 - Big O: paginate every list; never query inside a loop.
 - `vendor/` holds the package of the core until it is published on npm. Never edit it: `sh scripts/pack.sh <folder>` in

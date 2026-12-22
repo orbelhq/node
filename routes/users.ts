@@ -4,7 +4,7 @@ import { CreateParams, ListParams, UpdateParams, UserResponse, UsersController, 
 
 /** The routes of the users. A contract validates the input, types the controller and documents the route. */
 export function usersRoutes(router: Router, app: App): void {
-  const users = new UsersController(new UsersService(app.database));
+  const users = new UsersController(new UsersService(app.storage));
 
   router.get('/users', { summary: 'List the users', query: ListParams, returns: pageOf(UserResponse) }, users.list);
   router.get('/users/{id}', { summary: 'Show a user', returns: UserResponse }, users.show);
