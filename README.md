@@ -47,11 +47,39 @@ This writes the module `src/products/`, with its model, params, service and cont
 | `bunx orbel openapi --output=openapi.json`           | Write the OpenAPI 3.1 document                      |
 | `bunx orbel check`                                   | Run every check, as `bun run check` does            |
 | `bunx orbel serve`                                   | Serve the API                                       |
+| `bunx orbel migrate`                                 | Apply the migrations of `database/migrations`       |
+| `bunx orbel make migration create_products`          | Write the next migration                            |
 | `bunx orbel up`                                      | Start the API with Docker                           |
 | `bunx orbel version new`                             | Start the next version of the API from the last one |
 | `bunx orbel version deprecate --sunset=2027-07-01 1` | Announce the end of a version to its clients        |
 
 Add `--json` to any command for an output that a program reads.
+
+## From JSON files to a database
+
+The API starts with one JSON file per table, in `storage/data`: nothing to install, and a new field needs no migration.
+One process at a time writes them. When the model settles, move to a database without a change of the code:
+
+1. Describe each table in `database/migrations`: `0001_create_users.sql` is there, for SQLite.
+2. Set `STORAGE_DRIVER=database` and `DATABASE_URL` in `.env`.
+3. Run `bunx orbel migrate`. The rows of the JSON files stay where they are: they are not copied.
+
+SQLite is included in Node.js. For PostgreSQL or MySQL, install its driver (`bun add pg` or `bun add mysql2`), give it to
+the API in `routes/api.ts`, and write the migrations in its SQL:
+
+```ts
+import { postgres } from '@orbel/framework/postgres';
+
+const app = new App(config, [postgres]);
+```
+
+| Database   | The column `id`                                      |
+| ---------- | ---------------------------------------------------- |
+| SQLite     | `id INTEGER PRIMARY KEY AUTOINCREMENT`               |
+| PostgreSQL | `id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY` |
+| MySQL      | `id BIGINT AUTO_INCREMENT PRIMARY KEY`               |
+
+A MySQL server without TLS on your computer also needs `?allowPublicKeyRetrieval=true` at the end of `DATABASE_URL`.
 
 ## In a container
 
@@ -59,8 +87,9 @@ Add `--json` to any command for an output that a program reads.
 docker compose up --build
 ```
 
-The API answers on http://localhost:8000 with the settings of `.env`, as a user without rights, and keeps its database
-in a volume. Without `.env`, it runs in production mode.
+The API answers on http://localhost:8000 with the settings of `.env`, as a user without rights, and keeps its data
+in a volume. Without `.env`, it runs in production mode. With a
+database, apply the migrations with `docker compose run --rm api node src/orbel.ts migrate`.
 
 ## Where things are
 
@@ -71,6 +100,7 @@ in a volume. Without `.env`, it runs in production mode.
 | `routes/users.ts`      | The routes of the users: one line per route                         |
 | `src/users/`           | The model `user.ts`, its validated `params.ts` and its `service.ts` |
 | `src/users/interface/` | The controller and the public JSON                                  |
+| `database/migrations/` | The tables of the database, one `.sql` file per change              |
 | `src/main.ts`          | The process: reads the environment, serves until SIGTERM            |
 | `src/orbel.ts`         | The command `orbel` of the project                                  |
 

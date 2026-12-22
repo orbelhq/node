@@ -1,7 +1,7 @@
-import type { Database, Page, PageRequest, Row, Table } from '@orbel/framework/database';
+import type { Page, PageRequest, Storage, Table } from '@orbel/framework/store';
 
 import type { CreateParams, ListParams, UpdateParams } from './params.ts';
-import type { User } from './user.ts';
+import { User } from './user.ts';
 
 /**
  * Reads and changes the users. Every other module goes through it. An unknown id is a `MissingRowError`, which the API
@@ -10,27 +10,27 @@ import type { User } from './user.ts';
 export class UsersService {
   readonly #table: Table<User>;
 
-  constructor(database: Database) {
-    this.#table = database.table<User>('users', { unique: ['email'] });
+  constructor(storage: Storage) {
+    this.#table = storage.table('users', User, { unique: ['email'] });
   }
 
-  list(page: PageRequest, { name, sort }: ListParams): Page<Row<User>> {
-    return this.#table.list(page, { where: { name }, sort });
+  list(page: PageRequest, { name, sort }: ListParams): Promise<Page<User>> {
+    return this.#table.paginate(page, { where: { name }, sort });
   }
 
-  find(id: number): Row<User> {
+  find(id: number): Promise<User> {
     return this.#table.find(id);
   }
 
-  create(params: CreateParams): Row<User> {
+  create(params: CreateParams): Promise<User> {
     return this.#table.create(params);
   }
 
-  update(id: number, params: UpdateParams): Row<User> {
+  update(id: number, params: UpdateParams): Promise<User> {
     return this.#table.update(id, params);
   }
 
-  delete(id: number): void {
-    this.#table.delete(id);
+  delete(id: number): Promise<void> {
+    return this.#table.delete(id);
   }
 }

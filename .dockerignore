@@ -5,4 +5,5 @@
 !vendor
 !src
 !routes
+!database
 **/*.test.ts

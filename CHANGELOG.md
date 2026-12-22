@@ -13,6 +13,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `routes/`: the routes of each module in their own file, one line each, answered by the controller of the module.
 - A module in `src/<module>/`: its model, its params, its service and `interface/`, with the controller and the response.
 - `bun run dev` and `bun run start`, which run the API on Node.js.
+- The users in JSON files of `storage/data`, or in a database with `STORAGE_DRIVER=database` and `DATABASE_URL`: the first
+  migration is `database/migrations/0001_create_users.sql`.
 - `.env.example`, and `.env.test` for the tests.
 - The cache and the sessions in files of `storage/cache`, set by `CACHE_PATH`, `SESSION_LIFETIME` and `SESSION_COOKIE`.
 - `docker compose up`, which runs the API in a container, with its database, its cache and its sessions in a volume.
