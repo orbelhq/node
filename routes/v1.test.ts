@@ -1,10 +1,11 @@
-import { App, createConfig } from '@orbel/framework';
+import { App } from '@orbel/framework';
+import { testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
 import { v1 } from './v1.ts';
 
 test('version 1 holds the routes of its modules', () => {
-  const app = new App(createConfig({ databasePath: ':memory:' }));
+  const app = new App(testConfig());
 
   app.version(1, v1);
 

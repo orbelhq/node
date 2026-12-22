@@ -1,5 +1,5 @@
-import { App, createConfig } from '@orbel/framework';
-import { type Client, client } from '@orbel/framework/testing';
+import { App } from '@orbel/framework';
+import { type Client, client, testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
 import { usersRoutes } from './users.ts';
@@ -8,7 +8,7 @@ const ada = { email: 'ada@example.com', name: 'Ada' };
 
 /** A client of an API of its own, where Ada was created. */
 async function apiWithAda(): Promise<Client> {
-  const app = new App(createConfig({ databasePath: ':memory:' }));
+  const app = new App(testConfig());
 
   app.version(1, usersRoutes);
   await client(app).post('/v1/users', ada);
