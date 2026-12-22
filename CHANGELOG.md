@@ -25,7 +25,6 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `bunx orbel`, the command of the project: `routes`, `openapi`, `check`, `serve`, `up`, `version new` and more.
 - `bunx orbel make resource`, which writes a module, its routes and its tests, and `bunx orbel make api openapi.json`, which
   does it for each resource of an OpenAPI document.
-- The package of the core, `0.1.0-alpha.1`, in `vendor/` until it is published on npm: with sessions, the page `/docs` that
-  sends requests,
-  gzip, a cache, files in a form and routes as tools for AI agents.
+- The core `@orbel/framework` `0.1.0-alpha.1`, from npm: with sessions, the page `/docs` that sends requests, gzip, a cache,
+  files in a form and routes as tools for AI agents.
 - The rules of the project (`AGENTS.md`) and the checks that enforce them: `bun run check`, git hooks and CI.

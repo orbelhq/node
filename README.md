@@ -3,7 +3,7 @@
 The starting point of an Orbel API in TypeScript: a versioned, validated and documented JSON API, with a first module to
 copy. The core is [orbelhq/node-framework](https://github.com/orbelhq/node-framework).
 
-This is an alpha: the API of the framework may still change, and the core is not on npm yet. Its package is in `vendor/`.
+This is an alpha: the API of the framework may still change.
 
 ## Getting started
 
