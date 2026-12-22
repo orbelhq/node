@@ -7,10 +7,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `.ai/skills/orbel-response` and `.ai/skills/orbel-middleware`: what an endpoint returns, and what runs around the requests.
+- The section of a version in this file becomes the notes of its GitHub release.
 - Validation with [Zod](https://zod.dev): the params and the responses of a module are its schemas.
 - The API itself: `src/main.ts`, `routes/api.ts`, version 1 and the module `users`, with validated input, pagination,
   filters, `ETag` and `If-Match`, 60 requests a minute per client and an OpenAPI 3.1 document in debug.
-- `routes/v1.ts`: the routes of version 1 in one file, a function per module, answered by its controller.
+- `routes/v1.ts` and `routes/v1/`: the routes of version 1, a file per module, `users.ts`, answered by its controller.
 - A module in `src/<module>/`: a façade and four layers, `interface/`, `application/`, `domain/` and `infrastructure/`.
 - `tests/`: `tests/feature/` calls the API as a client does, a file per module, and `tests/unit/` has the folders of `src/`.
 - `bun run dev` and `bun run start`, which run the API on Node.js.

@@ -1,5 +1,5 @@
 ---
-name: orbel-storage
+name: orbel-data
 description: Store the data of an Orbel Node.js API (JSON files or SQL, migrations, seeds). Use when moving to a database, writing a migration, a query or fake rows.
 ---
 

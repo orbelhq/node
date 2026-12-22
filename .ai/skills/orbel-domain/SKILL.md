@@ -1,5 +1,5 @@
 ---
-name: orbel-module
+name: orbel-domain
 description: Add a business domain to an Orbel Node.js API (model, params, service, controller, response, routes, tests). Use when the API needs a new kind of thing, such as products or orders.
 ---
 
@@ -31,7 +31,8 @@ rule to its `application/params.ts`.
 Each file has its test at the same path of `tests/unit/`, such as `tests/unit/products/domain/product.test.ts`, and
 `tests/feature/products.test.ts` calls the routes as a client does.
 
-It adds the function `productsRoutes(router, app)`, one line per route, to `routes/v1.ts`. The core `0.1.0-alpha.1`
+It writes `routes/v1/products.ts`, the function `productsRoutes(router, app)` with one line per route, and calls it in
+`routes/v1.ts`. The core `0.1.0-alpha.1`
 still writes its former layout: until its next release, move the files and the tests as `users` has them. Then run
 `bun run check`.
 
