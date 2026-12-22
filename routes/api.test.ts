@@ -3,6 +3,10 @@ import { expect, test } from 'bun:test';
 
 import { api } from './api.ts';
 
+test('the seeds fill the users', async () => {
+  expect(await api(testConfig()).seed()).toEqual({ users: 20 });
+});
+
 const calls = client(api(testConfig({ debug: true, name: 'Shop' })));
 
 test('the API is healthy', async () => {
