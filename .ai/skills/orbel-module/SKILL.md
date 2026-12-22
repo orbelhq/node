@@ -1,0 +1,33 @@
+---
+name: orbel-module
+description: Add a business domain to an Orbel Node.js API (model, params, service, controller, response, routes, tests). Use when the API needs a new kind of thing, such as products or orders.
+---
+
+# Add a module
+
+```sh
+bunx orbel make resource Product name:string price:number in_stock:boolean
+```
+
+It writes the module from the name of its model in PascalCase and its fields (`string`, `email`, `url`, `uuid`, `date`,
+`datetime`, `integer`, `number` or `boolean`), each file with its test:
+
+| File                                   | Holds                                                                |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `src/products/product.ts`              | `Product`, the Zod schema of what is stored                          |
+| `src/products/params.ts`               | `CreateParams`, `UpdateParams` and `ListParams`: what a client sends |
+| `src/products/service.ts`              | `ProductsService`: `list`, `find`, `create`, `update`, `delete`      |
+| `src/products/interface/controller.ts` | `ProductsController`: the methods of the routes                      |
+| `src/products/interface/response.ts`   | `ProductResponse`, the public JSON                                   |
+| `src/products/index.ts`                | The façade: what the routes and the other modules may use            |
+| `routes/products.ts`                   | `productsRoutes(router, app)`: one contract per route                |
+
+It adds `productsRoutes(router, app)` to `routes/v1.ts`. Run `bun run check` after it.
+
+- The controller calls the service. Outside `interface/`, a module never imports `@orbel/framework` nor any HTTP: ESLint
+  refuses it.
+- Another module reaches the products through `ProductsService` of `#products`, received in its constructor:
+  `new OrdersService(storage, products)`. It never opens the table `products`.
+- Related models hold the id of the other: a post has `user_id: z.int()`, and the service of the posts lists those of a
+  user with `paginate(page, { where: { user_id } })`.
+- A business rule lives in the service, never in a controller.

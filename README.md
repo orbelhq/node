@@ -40,19 +40,21 @@ This writes the module `src/products/`, with its model, params, service and cont
 
 ## Commands
 
-| Command                                              | What it does                                        |
-| ---------------------------------------------------- | --------------------------------------------------- |
-| `bunx orbel list`                                    | List the commands                                   |
-| `bunx orbel routes`                                  | List the routes of every version                    |
-| `bunx orbel openapi --output=openapi.json`           | Write the OpenAPI 3.1 document                      |
-| `bunx orbel check`                                   | Run every check, as `bun run check` does            |
-| `bunx orbel serve`                                   | Serve the API                                       |
-| `bunx orbel migrate`                                 | Apply the migrations of `database/migrations`       |
-| `bunx orbel db seed`                                 | Fill the tables with fake rows                      |
-| `bunx orbel make migration create_products`          | Write the next migration                            |
-| `bunx orbel up`                                      | Start the API with Docker                           |
-| `bunx orbel version new`                             | Start the next version of the API from the last one |
-| `bunx orbel version deprecate --sunset=2027-07-01 1` | Announce the end of a version to its clients        |
+| Command                                              | What it does                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| `bunx orbel list`                                    | List the commands                                                   |
+| `bunx orbel routes`                                  | List the routes of every version                                    |
+| `bunx orbel openapi --output=openapi.json`           | Write the OpenAPI 3.1 document                                      |
+| `bunx orbel check`                                   | Run every check, as `bun run check` does                            |
+| `bunx orbel serve`                                   | Serve the API                                                       |
+| `bunx orbel migrate`                                 | Apply the migrations of `database/migrations`                       |
+| `bunx orbel db seed`                                 | Fill the tables with fake rows                                      |
+| `bunx orbel make migration create_products`          | Write the next migration                                            |
+| `bunx orbel mcp`                                     | Give the routes, the OpenAPI document and the checks to an AI agent |
+| `bunx orbel ai install`                              | Copy the skills of `.ai/skills` where the AI agents read them       |
+| `bunx orbel up`                                      | Start the API with Docker                                           |
+| `bunx orbel version new`                             | Start the next version of the API from the last one                 |
+| `bunx orbel version deprecate --sunset=2027-07-01 1` | Announce the end of a version to its clients                        |
 
 Add `--json` to any command for an output that a program reads.
 
@@ -102,6 +104,7 @@ database, apply the migrations with `docker compose run --rm api node src/orbel.
 | `src/users/`           | The model `user.ts`, its validated `params.ts` and its `service.ts` |
 | `src/users/interface/` | The controller and the public JSON                                  |
 | `database/migrations/` | The tables of the database, one `.sql` file per change              |
+| `.ai/skills/`          | What an AI agent reads to add a module, a route or a migration      |
 | `src/main.ts`          | The process: reads the environment, serves until SIGTERM            |
 | `src/orbel.ts`         | The command `orbel` of the project                                  |
 

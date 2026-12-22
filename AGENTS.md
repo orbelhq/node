@@ -21,6 +21,7 @@ cause, never as passed.
 | Format                                                | `bunx prettier --write .`                                   |
 | Write a module, its routes and its tests              | `bunx orbel make resource Product name:string`              |
 | List the routes, with their input for a program       | `bunx orbel routes`, with `--json`                          |
+| Give the skills of `.ai/skills` to your AI agent      | `bunx orbel ai install`                                     |
 | Start or deprecate a version of the API               | `bunx orbel version new`, `bunx orbel version deprecate 1`  |
 | Serve the API, and start again at each change         | `bun run dev`                                               |
 | Serve the API                                         | `bun run start`                                             |
@@ -144,6 +145,12 @@ clear` empties it, sessions included.
 - Big O: paginate every list; never query inside a loop.
 - `vendor/` holds the package of the core until it is published on npm. Never edit it: `sh scripts/pack.sh <folder>` in
   `orbelhq/node-framework` builds it.
+
+## Skills
+
+`.ai/skills/` says how to do each kind of work: `orbel-module`, `orbel-endpoint`, `orbel-validation`, `orbel-storage`,
+`orbel-sessions`, `orbel-testing`, `orbel-versioning` and `orbel-mcp`. Read the one of your task first. `.mcp.json` gives the
+commands `routes`, `openapi` and `check` to an agent that speaks the Model Context Protocol.
 
 ## Before you hand back
 
