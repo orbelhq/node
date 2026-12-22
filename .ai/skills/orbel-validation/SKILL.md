@@ -31,6 +31,29 @@ framework: write no message in a schema.
 
 ## Files
 
-`photo: z.file().mime(['image/png']).max(5 << 20)` in a body makes it a form, `multipart/form-data`, up to 10 MB. The
-controller receives a standard `File`. Its name and its type come from the client: never use them as a path, and read the
-content before you trust the type.
+`photo: z.file().mime(['image/png', 'image/jpeg']).max(5 << 20)` in a body makes it a form, `multipart/form-data`, up to
+10 MB. The controller receives a standard `File`, and the service keeps it:
+
+```ts
+import type { Storage, Table, Uploads } from '@orbel/framework/store';
+
+export class PhotosService {
+  readonly #table: Table<Photo>;
+  readonly #uploads: Uploads;
+
+  constructor(storage: Storage, uploads: Uploads) {
+    this.#table = storage.table('photos', Photo);
+    this.#uploads = uploads;
+  }
+
+  async create({ title, image }: CreateParams): Promise<Photo> {
+    return this.#table.create({ title, path: await this.#uploads.store(image, 'photos') });
+  }
+}
+```
+
+- The routes give it `app.uploads`: `new PhotosService(app.storage, app.uploads)`.
+- `store` gives the path to save, `uploads/photos/<random>.png`, in `storage/uploads` (`UPLOAD_PATH`). The name is random:
+  never use the one of the client as a path.
+- The type of a JPEG, PNG, GIF, WebP or PDF is read from its content, so `mime` refuses a page sent as an image. Any other
+  type is what the client says.

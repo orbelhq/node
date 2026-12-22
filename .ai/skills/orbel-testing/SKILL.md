@@ -27,10 +27,11 @@ test('a missing field is refused by name', async () => {
 });
 ```
 
-- `testConfig()` of `@orbel/framework/testing` gives each API its own empty storage and cache. `client(app)` calls it
+- `testConfig()` of `@orbel/framework/testing` gives each API its own empty storage, cache and uploads. `client(app)` calls it
   without a server: `get`, `post`, `put`, `patch` and `delete` give a standard `Response`.
 - A service is tested without HTTP: `new ProductsService(new Storage(new JsonTables(testConfig().storagePath)))`, with both
   classes from `@orbel/framework/store`.
 - Headers come last: `api.get('/v1/me', { Authorization: `Bearer ${token}` })`.
-- A file is sent in a `FormData`: `api.post('/v1/avatars', form)`.
+- A file is sent in a `FormData`: `api.post('/v1/avatars', form)`. A service that keeps files takes
+  `new Uploads(testConfig().uploadPath)`, from `@orbel/framework/store`.
 - Every line and function is covered. A test is never skipped, weakened or mocked to pass: fix the code.

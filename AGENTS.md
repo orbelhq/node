@@ -130,6 +130,8 @@ Each domain is a module of `src/<module>/`; other code reaches it through its fa
   and types `session.values` in the controller. `await sessions.start(values)` signs a client in and gives its `token`;
   rotate it when its rights change, end it when it signs out. `SESSION_COOKIE=true` accepts the cookie of
   `sessions.cookie(session)` too.
+- `await app.uploads.store(body.photo, 'photos')` keeps a file that a client sent, in `storage/uploads`, and gives the path to
+  save. Its name is random.
 - `await app.cache.remember('rates', 60, fetchRates)` keeps slow work for a time, in `storage/cache`; `bunx orbel cache
 clear` empties it, sessions included.
 - `mcp: true` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able
