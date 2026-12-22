@@ -5,4 +5,3 @@
 !src
 !routes
 !database
-**/*.test.ts

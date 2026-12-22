@@ -1,19 +1,17 @@
-import { App } from '@orbel/framework';
 import { type Client, client, testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
-import { v1 } from './v1.ts';
+import { api } from '../../routes/api.ts';
 
 const ada = { email: 'ada@example.com', name: 'Ada' };
 
 /** A client of an API of its own, where Ada was created. */
 async function apiWithAda(): Promise<Client> {
-  const app = new App(testConfig());
+  const calls = client(api(testConfig()));
 
-  app.version(1, v1);
-  await client(app).post('/v1/users', ada);
+  await calls.post('/v1/users', ada);
 
-  return client(app);
+  return calls;
 }
 
 test('the users are listed with their page', async () => {
@@ -26,9 +24,9 @@ test('the users are listed with their page', async () => {
 });
 
 test('a user is shown and changed', async () => {
-  const api = await apiWithAda();
-  const changed = await api.patch('/v1/users/1', { name: 'Ada L' });
-  const shown = await api.get('/v1/users/1');
+  const calls = await apiWithAda();
+  const changed = await calls.patch('/v1/users/1', { name: 'Ada L' });
+  const shown = await calls.get('/v1/users/1');
 
   expect([await changed.json(), await shown.json()]).toEqual(
     Array(2).fill({ data: { id: 1, email: ada.email, name: 'Ada L' } }),
@@ -36,9 +34,9 @@ test('a user is shown and changed', async () => {
 });
 
 test('a deleted user is gone', async () => {
-  const api = await apiWithAda();
+  const calls = await apiWithAda();
 
-  expect([(await api.delete('/v1/users/1')).status, (await api.get('/v1/users/1')).status]).toEqual([204, 404]);
+  expect([(await calls.delete('/v1/users/1')).status, (await calls.get('/v1/users/1')).status]).toEqual([204, 404]);
 });
 
 test('an invalid user is refused with every wrong field', async () => {

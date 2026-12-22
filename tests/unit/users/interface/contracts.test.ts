@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { contracts } from './contracts.ts';
+import { contracts } from '../../../../src/users/interface/contracts.ts';
 
 const shown = { id: 1, email: 'ada@example.com', name: 'Ada' };
 const { show, create, update } = contracts;

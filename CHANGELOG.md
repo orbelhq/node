@@ -12,6 +12,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
   filters, `ETag` and `If-Match`, 60 requests a minute per client and an OpenAPI 3.1 document in debug.
 - `routes/v1.ts`: the routes of version 1 in one file, a function per module, answered by its controller.
 - A module in `src/<module>/`: a façade and four layers, `interface/`, `application/`, `domain/` and `infrastructure/`.
+- `tests/`: `tests/feature/` calls the API as a client does, a file per module, and `tests/unit/` has the folders of `src/`.
 - `bun run dev` and `bun run start`, which run the API on Node.js.
 - The users in JSON files of `storage/data`, or in a database with `STORAGE_DRIVER=database` and `DATABASE_URL`: the first
   migration is `database/migrations/0001_create_users.sql`.

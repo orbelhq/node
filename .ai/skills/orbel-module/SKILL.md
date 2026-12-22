@@ -15,7 +15,7 @@ the rule that the code would not follow, such as a free `pattern`: write that mo
 rule to its `application/params.ts`.
 
 `make resource` writes the module from the name of its model in PascalCase and its fields (`string`, `email`, `url`, `uuid`, `date`,
-`datetime`, `integer`, `number` or `boolean`), each file with its test:
+`datetime`, `integer`, `number` or `boolean`):
 
 | File                                   | Holds                                                                |
 | -------------------------------------- | -------------------------------------------------------------------- |
@@ -28,8 +28,11 @@ rule to its `application/params.ts`.
 | `src/products/domain/product.ts`       | `Product`, the Zod schema of what is stored                          |
 | `src/products/infrastructure/table.ts` | `productsTable(storage)`: the access to the table                    |
 
+Each file has its test at the same path of `tests/unit/`, such as `tests/unit/products/domain/product.test.ts`, and
+`tests/feature/products.test.ts` calls the routes as a client does.
+
 It adds the function `productsRoutes(router, app)`, one line per route, to `routes/v1.ts`. The core `0.1.0-alpha.1`
-still writes its former layout: until its next release, move the files as `src/users/` has them. Then run
+still writes its former layout: until its next release, move the files and the tests as `users` has them. Then run
 `bun run check`.
 
 - `interface/` calls `application/`, which calls `infrastructure/`; each may use `domain/`. Outside `interface/`, a module never imports `@orbel/framework` nor any HTTP: ESLint

@@ -30,12 +30,21 @@ vague=$(printf '%s\n' "$files" | grep -iE '(^|[/._-])(data|items?|temp|tmp|helpe
 [ -z "$vague" ] || refuse 'A file or folder has a vague name: say its role.' "$vague"
 
 layout=$(printf '%s\n' "$files" | grep -E '^src/.+/' |
-	grep -vE '^src/[a-z][a-z0-9-]*/(index|(interface|application|domain|infrastructure)/[a-z][a-z0-9-]*)(\.test)?\.ts$')
+	grep -vE '^src/[a-z][a-z0-9-]*/(index|(interface|application|domain|infrastructure)/[a-z][a-z0-9-]*)\.ts$')
 [ -z "$layout" ] || refuse 'A module holds index.ts and the files of its layers, interface, application, domain and infrastructure.' "$layout"
 
-for source in $(printf '%s\n' "$files" | grep -E '^(src|routes)/.*\.ts$' | grep -vE '\.test\.ts$'); do
-	grep -qF "from './$(basename "$source")'" "${source%.ts}.test.ts" 2>/dev/null ||
-		refuse 'A source file has no test next to it that imports it (coverage only sees loaded files).' "$source"
+misplaced=$(printf '%s\n' "$tests" | grep -vE '^tests/')
+[ -z "$misplaced" ] || refuse 'Every test is in tests/: feature/ calls the API, unit/ follows the folders of src/.' "$misplaced"
+
+for source in $(printf '%s\n' "$files" | grep -E '^src/.*\.ts$'); do
+	unit="tests/unit/${source#src/}"
+	grep -qF "/$source'" "${unit%.ts}.test.ts" 2>/dev/null ||
+		refuse 'A source file has no test in tests/unit/ that imports it (coverage only sees loaded files).' "$source"
+done
+
+for source in $(printf '%s\n' "$files" | grep -E '^routes/.*\.ts$'); do
+	grep -qE "/$source'|\./$(basename "$source")'" tests/feature/*.test.ts routes/api.ts 2>/dev/null ||
+		refuse 'No test loads this file of routes: import it in routes/api.ts (coverage only sees loaded files).' "$source"
 done
 
 # The settings tests run only if these scripts stay as they are.

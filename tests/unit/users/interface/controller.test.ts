@@ -2,9 +2,9 @@ import { App, type Router } from '@orbel/framework';
 import { type Client, client, testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
-import { UsersService } from '../application/service.ts';
-import { contracts } from './contracts.ts';
-import { UsersController } from './controller.ts';
+import { UsersService } from '../../../../src/users/application/service.ts';
+import { contracts } from '../../../../src/users/interface/contracts.ts';
+import { UsersController } from '../../../../src/users/interface/controller.ts';
 
 const ada = { email: 'ada@example.com', name: 'Ada' };
 

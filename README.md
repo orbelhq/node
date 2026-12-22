@@ -36,7 +36,7 @@ bunx orbel make resource Product name:string price:number
 
 This writes the module `src/products/`, with its controller, service, params, model and table, and its routes in
 `routes/v1.ts`, all with their tests. The core `0.1.0-alpha.1` still writes its former layout: until the next release,
-move the files as `src/users/` has them. A field is a `string`, `email`, `url`, `uuid`,
+move the files and the tests as `users` has them. A field is a `string`, `email`, `url`, `uuid`,
 `date`, `datetime`, `integer`, `number` or `boolean`.
 
 When the API is designed first, write its OpenAPI document in JSON, then:
@@ -117,6 +117,8 @@ database, apply the migrations with `docker compose run --rm api node src/orbel.
 | `src/users/infrastructure/` | The access to the table                                        |
 | `database/migrations/`      | The tables of the database, one `.sql` file per change         |
 | `.ai/skills/`               | What an AI agent reads to add a module, a route or a migration |
+| `tests/feature/`            | The tests that call the API, a file per module                 |
+| `tests/unit/`               | The tests of each file of `src/`, at the same path             |
 | `src/main.ts`               | The process: reads the environment, serves until SIGTERM       |
 | `src/orbel.ts`              | The command `orbel` of the project                             |
 

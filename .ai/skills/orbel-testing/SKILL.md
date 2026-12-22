@@ -5,18 +5,18 @@ description: Test an Orbel Node.js API. Use when adding or changing an endpoint,
 
 # Test
 
-Each file has its test next to it: `service.ts` and `service.test.ts`. The tests keep the limits of AGENTS.md: no
+Every test is in `tests/`: `tests/feature/<module>.test.ts` calls the routes of a module as a client does, and `tests/unit/`
+tests each file of `src/` alone, at the same path. The tests keep the limits of AGENTS.md: no
 `describe`, no block in a block, and a named function in `expect(call).toThrow()`.
 
 ```ts
 /** A client of an API of its own, where a product was created. */
 async function apiWithLamp(): Promise<Client> {
-  const app = new App(testConfig());
+  const calls = client(api(testConfig()));
 
-  app.version(1, productsRoutes);
-  await client(app).post('/v1/products', { name: 'Lamp', price: 35.5 });
+  await calls.post('/v1/products', { name: 'Lamp', price: 35.5 });
 
-  return client(app);
+  return calls;
 }
 
 test('a missing field is refused by name', async () => {
@@ -27,7 +27,7 @@ test('a missing field is refused by name', async () => {
 });
 ```
 
-- `testConfig()` of `@orbel/framework/testing` gives each API its own empty storage, cache and uploads. `client(app)` calls it
+- `api` is that of `routes/api.ts`. `testConfig()` of `@orbel/framework/testing` gives each API its own empty storage, cache and uploads. `client(app)` calls it
   without a server: `get`, `post`, `put`, `patch` and `delete` give a standard `Response`.
 - A service is tested without HTTP: `new ProductsService(new Storage(new JsonTables(testConfig().storagePath)))`, with both
   classes from `@orbel/framework/store`.

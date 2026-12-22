@@ -51,9 +51,9 @@ cause, never as passed.
 - A vague word counts as a whole name or a word of one, wherever the name is declared: `userData`, `$data`,
   `RAW_DATA`, `#helper`, `progressBar`; not `database` nor `TEMPLATE`. Object keys and type members are not
   checked: they spell the wire contract (`data`, `meta`). Destructure under a name of role: `const { data: user }`.
-- `tests/` lints every TypeScript file with the same rules, keeps every rule of the presets an error, pins the
-  limits above and the settings of `tsconfig.json`, `bunfig.toml`, `.prettierrc.json` and `package.json`, and
-  shows each limit and each layer rule refusing code. Loosening one fails `bun test`.
+- The tests of the settings, in `tests/`, lint every TypeScript file with the same rules, keep every rule of the presets
+  an error, pin the limits above and the settings of `tsconfig.json`, `bunfig.toml`, `.prettierrc.json` and `package.json`, and
+  show each limit and each layer rule refusing code. Loosening one fails `bun test`.
 
 ## Never
 
@@ -66,8 +66,8 @@ Blocking, refused by `bun run check`:
   an ignore file of a tool, a raised limit, a lower coverage, a changed script of `package.json`.
 - A test left out: `only`, `skip`, `todo`, `if`, `failing` and their forms, `xit`, `xtest`, `xdescribe`.
 - The `Bun` global or a `bun` import outside `bun:test`: the code runs on Node.js.
-- A source file without its test next to it, importing it (`service.ts` → `service.test.ts`), in `src/` and in
-  `routes/`: coverage only sees the files a test loads.
+- A test out of `tests/`, or a source file of `src/` without its test in `tests/unit/`, at the same path, importing it
+  (`src/users/domain/user.ts` → `tests/unit/users/domain/user.test.ts`): coverage only sees the files a test loads.
 - A list of debt or of exceptions: the code starts within the limits and stays there.
 
 These cannot be checked by a tool; the reviewer refuses the pull request:
@@ -99,7 +99,12 @@ says where each one keeps each concept.
 
 `src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` holds the middlewares, one
 line per version and the seeds. A version has one file, `routes/v1.ts`, with all its routes: a function per module, that
-`v1` calls. `routes/<module>.test.ts` calls them as a client does.
+`v1` calls.
+
+Every test is in `tests/`. `tests/feature/` calls the API as a client does: a file per module, `users.test.ts`, one for the
+API itself, `api.test.ts`, one for the database, `database.test.ts`. `tests/unit/` has the folders of `src/` and tests each
+file alone. The tests of the settings of the tools are at the root of `tests/`.
+
 Each domain is a module of `src/<module>/`: a façade and four layers, always there. Other code reaches it through its
 façade only.
 
@@ -111,7 +116,7 @@ façade only.
 | Domain         | `src/<module>/domain/`         | The model, `<model>.ts`                                                                                                                                              |
 | Infrastructure | `src/<module>/infrastructure/` | The access to its table, `table.ts`                                                                                                                                  |
 
-- A module holds `index.ts`, its test and its four layers, and nothing else (guard).
+- A module holds `index.ts` and its four layers, and nothing else (guard).
 - `interface/` calls `application/`, which calls `infrastructure/`; each may use `domain/`, which uses none. Outside
   `interface/` and the façade, a module knows nothing of
   HTTP: no `http`, `http2`, `https`, `net` or `tls` module (with or without `node:`), no `@orbel/framework`, no `fetch`,
@@ -122,7 +127,7 @@ façade only.
 - Dependencies are explicit: a service receives what it uses in its constructor, at most 2 parameters.
 - No second model, repository interface or event without a need: the layers separate the code, they do not multiply it.
 - `make resource` of the core `0.1.0-alpha.1` still writes the former layout, which the guard refuses: until the next
-  release, move its files as `users` has them.
+  release, move its files and its tests as `users` has them.
 
 ## Code
 
