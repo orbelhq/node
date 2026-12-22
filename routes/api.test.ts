@@ -1,10 +1,9 @@
-import { createConfig } from '@orbel/framework';
-import { client } from '@orbel/framework/testing';
+import { client, testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
 import { api } from './api.ts';
 
-const calls = client(api(createConfig({ databasePath: ':memory:', debug: true, name: 'Shop' })));
+const calls = client(api(testConfig({ debug: true, name: 'Shop' })));
 
 test('the API is healthy', async () => {
   expect(await (await calls.get('/health')).json()).toEqual({ data: { status: 'ok' } });

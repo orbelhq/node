@@ -1,5 +1,5 @@
-import { App, createConfig, type Router } from '@orbel/framework';
-import { type Client, client } from '@orbel/framework/testing';
+import { App, type Router } from '@orbel/framework';
+import { type Client, client, testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
 import { CreateParams, UpdateParams } from '../params.ts';
@@ -18,7 +18,7 @@ function declare(router: Router, controller: UsersController): void {
 
 /** A client of the controller alone, where Ada was created. */
 async function controllerWithAda(): Promise<Client> {
-  const app = new App(createConfig({ databasePath: ':memory:' }));
+  const app = new App(testConfig());
 
   app.version(1, (router) => {
     declare(router, new UsersController(new UsersService(app.database)));

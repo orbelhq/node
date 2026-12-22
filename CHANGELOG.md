@@ -14,7 +14,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - A module in `src/<module>/`: its model, its params, its service and `interface/`, with the controller and the response.
 - `bun run dev` and `bun run start`, which run the API on Node.js.
 - `.env.example`, and `.env.test` for the tests.
-- `docker compose up`, which runs the API in a container, with its database in a volume.
+- The cache and the sessions in files of `storage/cache`, set by `CACHE_PATH`, `SESSION_LIFETIME` and `SESSION_COOKIE`.
+- `docker compose up`, which runs the API in a container, with its database, its cache and its sessions in a volume.
 - `bunx orbel`, the command of the project: `routes`, `openapi`, `check`, `serve`, `up`, `version new` and more.
 - `bunx orbel make resource`, which writes a module, its routes and its tests.
 - The package of the core, `0.1.0-alpha.1`, in `vendor/` until it is published on npm: with sessions, the page `/docs`,

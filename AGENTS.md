@@ -123,8 +123,13 @@ Each domain is a module of `src/<module>/`; other code reaches it through its fa
   answers a page with its `meta`; without `returns` the route answers 204; `created(location(id), value)` answers 201.
 - An unknown id answers 404 and a taken unique value 422 by themselves; throw `new Problem(409, '...')` for another
   error. A method that changes a resource first calls `checkPrecondition` with the resource it read.
-- `session: sessions` protects a route with the `Sessions` of `@orbel/framework`, and types `session.values` in the
-  controller. `mcp: true` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able
+- `session: sessions` protects a route with `const sessions = app.sessions(Account)`, the schema of what a session holds,
+  and types `session.values` in the controller. `await sessions.start(values)` signs a client in and gives its `token`;
+  rotate it when its rights change, end it when it signs out. `SESSION_COOKIE=true` accepts the cookie of
+  `sessions.cookie(session)` too.
+- `await app.cache.remember('rates', 60, fetchRates)` keeps slow work for a time, in `storage/cache`; `bunx orbel cache
+clear` empties it, sessions included.
+- `mcp: true` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able
   to do.
 - The database is SQLite, through `node:sqlite`: its calls are synchronous. A row is a JSON document, so a new field
   needs no migration; give the older rows a value where the code reads it.
