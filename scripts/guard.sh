@@ -26,7 +26,8 @@ configs=$(printf '%s\n' "$files" |
 	grep -vxE 'eslint\.config\.ts|tsconfig\.json|bunfig\.toml|\.prettierrc\.json')
 [ -z "$configs" ] || refuse 'One configuration of each tool, at the root, and no ignore file: remove these.' "$configs"
 
-vague=$(printf '%s\n' "$files" | grep -iE '(^|[/._-])(data|items?|temp|tmp|helpers?|managers?|utils?|foo|bar|baz)([/._-]|$)')
+# The other languages name the skill orbel-data and the folder storage/data too.
+vague=$(printf '%s\n' "$files" | grep -vE '^(\.ai/skills/orbel-data|storage/data)/' | grep -iE '(^|[/._-])(data|items?|temp|tmp|helpers?|managers?|utils?|foo|bar|baz)([/._-]|$)')
 [ -z "$vague" ] || refuse 'A file or folder has a vague name: say its role.' "$vague"
 
 layout=$(printf '%s\n' "$files" | grep -E '^src/.+/' |
@@ -43,8 +44,8 @@ for source in $(printf '%s\n' "$files" | grep -E '^src/.*\.ts$'); do
 done
 
 for source in $(printf '%s\n' "$files" | grep -E '^routes/.*\.ts$'); do
-	grep -qE "/$source'|\./$(basename "$source")'" tests/feature/*.test.ts routes/api.ts 2>/dev/null ||
-		refuse 'No test loads this file of routes: import it in routes/api.ts (coverage only sees loaded files).' "$source"
+	grep -qE "/$source'|\./${source#routes/}'" tests/feature/*.test.ts routes/*.ts 2>/dev/null ||
+		refuse 'Nothing loads this file of routes: import it in its version, or in routes/api.ts (coverage only sees loaded files).' "$source"
 done
 
 # The settings tests run only if these scripts stay as they are.

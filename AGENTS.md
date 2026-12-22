@@ -98,8 +98,8 @@ says where each one keeps each concept.
 ## Where code goes
 
 `src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` holds the middlewares, one
-line per version and the seeds. A version has one file, `routes/v1.ts`, with all its routes: a function per module, that
-`v1` calls.
+line per version and the seeds. A version is `routes/v1.ts`, one line per module, and a file per module in
+`routes/v1/`, `users.ts`, with its routes.
 
 Every test is in `tests/`. `tests/feature/` calls the API as a client does: a file per module, `users.test.ts`, one for the
 API itself, `api.test.ts`, one for the database, `database.test.ts`. `tests/unit/` has the folders of `src/` and tests each
@@ -170,9 +170,10 @@ clear` empties it, sessions included.
 
 ## Skills
 
-`.ai/skills/` says how to do each kind of work: `orbel-module`, `orbel-endpoint`, `orbel-validation`, `orbel-storage`,
-`orbel-sessions`, `orbel-testing`, `orbel-versioning` and `orbel-mcp`. Read the one of your task first. `.mcp.json` gives the
-commands `routes`, `openapi` and `check` to an agent that speaks the Model Context Protocol.
+`.ai/skills/` says how to do each kind of work: `orbel-domain`, `orbel-endpoint`, `orbel-validation`, `orbel-data`,
+`orbel-response`, `orbel-middleware`, `orbel-sessions`, `orbel-testing`, `orbel-versioning` and `orbel-mcp`. Read the one
+of your task first. `.mcp.json` gives the commands `routes`, `openapi` and `check` to an agent that speaks the Model
+Context Protocol.
 
 ## Before you hand back
 
