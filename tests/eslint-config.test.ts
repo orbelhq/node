@@ -31,7 +31,8 @@ const layers = [
   'src/users/index.ts',
   'src/users/interface/controller.ts',
   'src/users/application/service.ts',
-  'src/users/application/service.test.ts',
+  'tests/unit/users/application/service.test.ts',
+  'tests/feature/users.test.ts',
   'src/users/domain/user.ts',
   'src/users/infrastructure/table.ts',
 ];

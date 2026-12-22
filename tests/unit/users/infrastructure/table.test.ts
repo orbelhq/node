@@ -2,7 +2,7 @@ import { JsonTables, Storage } from '@orbel/framework/store';
 import { testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
-import { usersTable } from './table.ts';
+import { usersTable } from '../../../../src/users/infrastructure/table.ts';
 
 const ada = { email: 'ada@example.com', name: 'Ada' };
 

@@ -1,7 +1,7 @@
 import { client, testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
-import { api } from './api.ts';
+import { api } from '../../routes/api.ts';
 
 test('the seeds fill the users', async () => {
   expect(await api(testConfig()).seed()).toEqual({ users: 20 });
@@ -30,4 +30,10 @@ test('the OpenAPI document describes every route', async () => {
     info: { title: 'Shop' },
     paths: { '/v1/users': { get: {}, post: {} }, '/v1/users/{id}': { get: {}, patch: {}, delete: {} } },
   });
+});
+
+test('every route of the project belongs to a version', () => {
+  const paths = api(testConfig()).routes.map(({ path }) => path);
+
+  expect(paths.filter((path) => !path.startsWith('/v'))).toEqual([]);
 });

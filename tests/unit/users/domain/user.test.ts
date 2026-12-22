@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { User } from './user.ts';
+import { User } from '../../../../src/users/domain/user.ts';
 
 const ada = { id: 1, email: 'ada@example.com', name: 'Ada' };
 

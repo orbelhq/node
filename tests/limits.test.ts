@@ -119,7 +119,7 @@ const skippedTests = ['describe', 'it', 'test'].flatMap((object) =>
 test.each(skippedTests)('the limits refuse %s', async (call) => {
   const code = `import { describe, it, test } from 'bun:test';\nexport const left = [describe, it, test, ${call}];`;
 
-  expect(await rulesOf(code, 'src/users/application/service.test.ts')).toEqual(['no-restricted-properties']);
+  expect(await rulesOf(code, 'tests/unit/users/application/service.test.ts')).toEqual(['no-restricted-properties']);
 });
 
 const allowed: [string, string, string][] = [
@@ -152,6 +152,7 @@ const refusedImports: [string, string, string][] = [
   ['another module by its path', service, '../../orders/index.ts'],
   ['a file of a module from the root of src', 'src/main.ts', './users/application/service.ts'],
   ['a file of a module from the routes', 'routes/v1.ts', '../src/users/application/service.ts'],
+  ['a file of a module from a test of the API', 'tests/feature/users.test.ts', '../../src/users/domain/user.ts'],
   ['the interface layer from the service', service, '../interface/controller.ts'],
   ['the infrastructure from the interface layer', controller, '../infrastructure/table.ts'],
   ['the service from the table', table, '../application/service.ts'],
@@ -180,6 +181,8 @@ const allowedImports: [string, string, string][] = [
   ['another module through its façade', service, '#orders'],
   ['the interface layer from the façade of its module', 'src/users/index.ts', './interface/controller.ts'],
   ['a module from the routes through its alias', 'routes/v1.ts', '#users'],
+  ['the routes from a test of the API', 'tests/feature/users.test.ts', '../../routes/api.ts'],
+  ['a layer from its own test', 'tests/unit/users/domain/user.test.ts', '../../../../src/users/domain/user.ts'],
   ['the routes from the root of src', 'src/main.ts', '../routes/api.ts'],
 ];
 

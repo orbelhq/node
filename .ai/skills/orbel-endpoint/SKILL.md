@@ -13,7 +13,7 @@ description: Add or change an endpoint of an Orbel Node.js API. Use when adding 
 4. Its contract in `src/<module>/interface/contracts.ts`:
    `publish: { summary: 'Publish a product', body: PublishParams, returns: ProductResponse }`, and the route, one line of the
    function of the module, in `routes/v1.ts`: `router.post('/products/{id}/publish', contracts.publish, controller.publish)`.
-5. A test in `interface/controller.test.ts`, then `bun run check`.
+5. A test in `tests/feature/<module>.test.ts`, then `bun run check`.
 
 | Read                                     | With                                                      |
 | ---------------------------------------- | --------------------------------------------------------- |

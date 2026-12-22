@@ -88,8 +88,11 @@ const runtimeImports = [{ name: 'bun', message: runtimeMessage }];
 const runtimeGlobals = [{ name: 'Bun', message: runtimeMessage }];
 
 const facadeMessage = 'A module is reached through its façade, #<module> (AGENTS.md, Where code goes).';
+const runtimeModules = { group: ['bun:*', '!bun:test'], message: runtimeMessage };
+// A test of tests/feature/ calls the API: it may import the routes, never what is behind a façade.
+const behindFacade = { group: ['**/src/**', '\\#*/**'], message: facadeMessage };
 const moduleImports = [
-  { group: ['bun:*', '!bun:test'], message: runtimeMessage },
+  runtimeModules,
   {
     group: ['../../*', '\\#*/**', '../src/**'],
     message: facadeMessage,
@@ -185,4 +188,14 @@ export default defineConfig(
     },
   },
   innerLayers,
+  {
+    files: ['tests/feature/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: runtimeImports, patterns: [runtimeModules, behindFacade] }],
+    },
+  },
+  {
+    files: ['tests/unit/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { paths: runtimeImports, patterns: [runtimeModules] }] },
+  },
 );

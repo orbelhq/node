@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { z } from 'zod';
 
-import { CreateParams, ListParams, UpdateParams } from './params.ts';
+import { CreateParams, ListParams, UpdateParams } from '../../../../src/users/application/params.ts';
 
 const ada = { email: 'ada@example.com', name: 'Ada' };
 
