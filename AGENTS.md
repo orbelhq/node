@@ -3,8 +3,8 @@
 The single source of rules for every agent and every human. `CLAUDE.md`, `.github/copilot-instructions.md` and
 `.cursor/rules/project.mdc` only point here.
 
-This is an API built with Orbel for Node.js (`@orbel/framework`), written in TypeScript. It only serves JSON. The
-module `users` shows how a domain is written: replace it with yours.
+This is the skeleton of the Orbel framework for Node.js: an API built with `@orbel/framework`, written in TypeScript,
+that only serves JSON. The framework itself never lives here. The module `users` shows how a domain is written: replace it with yours.
 
 ## Verify
 
@@ -83,6 +83,18 @@ These cannot be checked by a tool; the reviewer refuses the pull request:
 - Reach Bun, HTTP or a module by a road ESLint cannot see (`createRequire`, `globalThis['fetch']`), or nest blocks
   in code that runs at the top level of a module.
 
+## Parity
+
+For the repository `orbelhq/node` only: a project made from it deletes this section and
+`.github/workflows/parity.yml`. The skeletons of all languages share one approach: the same split of a domain, the same
+folders, the same names for the same concepts. [The table of the skeletons](https://github.com/orbelhq/.github/blob/main/parity/skeletons.md)
+says where each one keeps each concept.
+
+- A version differs only where an idiom or the official tools of its language require it; the table names that reason
+  (`idiom:`). Any other difference is a drift to fix (`gap:`), never a choice.
+- A new folder or file enters the table first. Blocking, in CI (`Parity`): a file that no concept holds, or a file of
+  the table that is missing. In review: names and behaviour, which no tool compares.
+
 ## Where code goes
 
 `src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` holds the middlewares, one
@@ -156,6 +168,8 @@ commands `routes`, `openapi` and `check` to an agent that speaks the Model Conte
 ## Before you hand back
 
 1. Reread your diff: over-engineering, dead code, useless comments, vague names, a layer crossed.
-2. Run `bun run check` and read its whole output.
-3. Fix each failure at its cause, without disabling a rule or changing a test to pass.
-4. Report facts: what you verified, what failed, and what you could not run, with the reason.
+2. Check the parity (in the skeleton itself): a change of a folder, a concept or a behaviour matches the other
+   skeletons and their table, or a named idiom explains the difference.
+3. Run `bun run check` and read its whole output.
+4. Fix each failure at its cause, without disabling a rule or changing a test to pass.
+5. Report facts: what you verified, what failed, and what you could not run, with the reason.
