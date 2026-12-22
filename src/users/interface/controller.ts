@@ -1,9 +1,9 @@
 import { type Context, created, type Reply } from '@orbel/framework';
 import type { Page } from '@orbel/framework/store';
 
-import type { CreateParams, ListParams, UpdateParams } from '../params.ts';
-import type { UsersService } from '../service.ts';
-import type { User } from '../user.ts';
+import type { CreateParams, ListParams, UpdateParams } from '../application/params.ts';
+import type { UsersService } from '../application/service.ts';
+import type { User } from '../domain/user.ts';
 import { UserResponse } from './response.ts';
 
 /** The id of a user, in the path of its routes. */
@@ -11,7 +11,7 @@ interface UserPath {
   readonly id: number;
 }
 
-/** Answers the routes of the users, declared in `routes/users.ts`. An unknown id answers 404 by itself. */
+/** Answers the routes of the users, declared in `routes/v1.ts`. An unknown id answers 404 by itself. */
 export class UsersController {
   readonly #users: UsersService;
 

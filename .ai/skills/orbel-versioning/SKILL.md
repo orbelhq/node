@@ -5,7 +5,8 @@ description: Version the routes of an Orbel Node.js API and document them. Use w
 
 # Versions
 
-- `routes/v1.ts` declares version 1, served under `/v1`: one line per module, `productsRoutes(router, app)`. A client may
+- `routes/v1.ts` declares version 1, served under `/v1`: one function per module, `productsRoutes(router, app)`, that
+  `v1` calls. A client may
   also send `Accept-Version: 1` on a path without a prefix.
 - A breaking change goes in a new version: `bunx orbel version new` starts the next one from the last one and declares it in
   `routes/api.ts`. Adding a field or a route is not breaking.

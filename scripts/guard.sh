@@ -30,8 +30,8 @@ vague=$(printf '%s\n' "$files" | grep -iE '(^|[/._-])(data|items?|temp|tmp|helpe
 [ -z "$vague" ] || refuse 'A file or folder has a vague name: say its role.' "$vague"
 
 layout=$(printf '%s\n' "$files" | grep -E '^src/.+/' |
-	grep -vE '^src/[a-z][a-z0-9-]*/(interface/)?[a-z][a-z0-9-]*(\.test)?\.ts$')
-[ -z "$layout" ] || refuse 'A module holds TypeScript files, their tests and interface/, and nothing else.' "$layout"
+	grep -vE '^src/[a-z][a-z0-9-]*/(index|(interface|application|domain|infrastructure)/[a-z][a-z0-9-]*)(\.test)?\.ts$')
+[ -z "$layout" ] || refuse 'A module holds index.ts and the files of its layers, interface, application, domain and infrastructure.' "$layout"
 
 for source in $(printf '%s\n' "$files" | grep -E '^(src|routes)/.*\.ts$' | grep -vE '\.test\.ts$'); do
 	grep -qF "from './$(basename "$source")'" "${source%.ts}.test.ts" 2>/dev/null ||

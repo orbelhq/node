@@ -5,7 +5,8 @@ description: Store the data of an Orbel Node.js API (JSON files or SQL, migratio
 
 # Store data
 
-The service of a module keeps its model in a table: `storage.table('products', Product, { unique: ['code'] })` gives
+The service of a module keeps its model in the table of `infrastructure/table.ts`:
+`storage.table('products', Product, { unique: ['code'] })` gives
 `paginate`, `first`, `find`, `findMany`, `create`, `update` and `delete`, all asynchronous. The model is a Zod schema with
 its `id`. `paginate(page, { where: { name }, sort: '-id' })` filters by equal values: an `undefined` one is left out.
 
@@ -38,6 +39,6 @@ never in the text of a query. Paginate every list; never query inside a loop: `f
 
 ## Seeds
 
-`src/<module>/seed.ts` creates fake rows through the service, and `routes/api.ts` declares it with
-`app.addSeeds(seedUsers)`. `src/users/seed.ts` is the example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
+`src/<module>/application/seed.ts` creates fake rows through the service, and `routes/api.ts` declares it with
+`app.addSeeds(seedUsers)`. `src/users/application/seed.ts` is the example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
 `number(1, 100)`, `boolean()`, `date()` and `pick(['draft', 'published'])`. `bunx orbel db seed` runs them.

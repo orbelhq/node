@@ -5,13 +5,14 @@ description: Add or change an endpoint of an Orbel Node.js API. Use when adding 
 
 # Add an endpoint
 
-1. The input, if any, in `src/<module>/params.ts`: `export const PublishParams = z.object({ at: z.iso.date() })`, with its
+1. The input, if any, in `src/<module>/application/params.ts`: `export const PublishParams = z.object({ at: z.iso.date() })`, with its
    type of the same name.
 2. The rule in the service: `publish(id: number, { at }: PublishParams): Promise<Product>`.
 3. A method in `src/<module>/interface/controller.ts`, an arrow function that names what it reads:
    `readonly publish = ({ params, body }: Context<ProductPath, unknown, PublishParams>): Promise<Product> => ...`.
-4. The route in `routes/<module>.ts`:
-   `router.post('/products/{id}/publish', { summary: 'Publish a product', body: PublishParams, returns: ProductResponse }, products.publish)`.
+4. Its contract in `src/<module>/interface/contracts.ts`:
+   `publish: { summary: 'Publish a product', body: PublishParams, returns: ProductResponse }`, and the route, one line of the
+   function of the module, in `routes/v1.ts`: `router.post('/products/{id}/publish', contracts.publish, controller.publish)`.
 5. A test in `interface/controller.test.ts`, then `bun run check`.
 
 | Read                                     | With                                                      |
