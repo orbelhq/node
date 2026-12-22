@@ -27,7 +27,7 @@ cause, never as passed.
 | Serve the API, and start again at each change         | `bun run dev`                                               |
 | Serve the API                                         | `bun run start`                                             |
 | Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                          |
-| Read the routes on a page (with `APP_DEBUG=true`)     | http://localhost:8000/docs                                  |
+| Try the routes on a page (with `APP_DEBUG=true`)      | http://localhost:8000/docs                                  |
 
 ## Limits (blocking: `bun run check`)
 

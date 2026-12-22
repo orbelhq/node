@@ -26,7 +26,7 @@ curl 'localhost:8000/v1/users?sort=-id'
 curl localhost:8000/openapi.json
 ```
 
-http://localhost:8000/docs shows every route in a browser.
+http://localhost:8000/docs shows every route in a browser, with a form that sends a request to it.
 
 ## Adding a resource
 
