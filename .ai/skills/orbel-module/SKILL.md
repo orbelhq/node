@@ -9,7 +9,12 @@ description: Add a business domain to an Orbel Node.js API (model, params, servi
 bunx orbel make resource Product name:string price:number in_stock:boolean
 ```
 
-It writes the module from the name of its model in PascalCase and its fields (`string`, `email`, `url`, `uuid`, `date`,
+Design first: when the contract is already an OpenAPI document in JSON, `bunx orbel make api openapi.json` writes a module
+for each `POST /v1/products` in it, with the fields and the bounds of its body. A line `Not written` gives the path and
+the rule that the code would not follow, such as a free `pattern`: write that module with `make resource`, then add the
+rule to its `params.ts`.
+
+`make resource` writes the module from the name of its model in PascalCase and its fields (`string`, `email`, `url`, `uuid`, `date`,
 `datetime`, `integer`, `number` or `boolean`), each file with its test:
 
 | File                                   | Holds                                                                |
