@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Dependabot no longer fails on TypeScript 7, which typescript-eslint does not support yet.
+
 ## [1.0.0] - 2026-12-23
 
 The first version, with `@orbel/framework` 1.0.0: no version 1.x breaks the code of a project.
