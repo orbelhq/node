@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /** What a request that creates a user must give. */
 export const CreateParams = z.object({
-  email: z.email().max(254),
+  email: z.email().max(254).toLowerCase(),
   name: z.string().min(1).max(80),
 });
 
