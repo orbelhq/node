@@ -14,10 +14,6 @@ import { UserService } from './service.ts';
 export function usersRoutes(app: App): RouteList {
   const users = new UserController(new UserService(app.storage));
 
-  return [reads(users), writes(users)];
-}
-
-function reads(users: UserController): RouteList {
   return [
     route
       .get('/users')
@@ -26,11 +22,6 @@ function reads(users: UserController): RouteList {
       .returns(pageOf(UserResponse))
       .handle(users.list),
     route.get('/users/{id:int}').summary('Show a user').returns(UserResponse).handle(users.show),
-  ];
-}
-
-function writes(users: UserController): RouteList {
-  return [
     route.post('/users').summary('Create a user').body(CreateUserParams).creates(UserResponse).handle(users.create),
     route
       .patch('/users/{id:int}')
