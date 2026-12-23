@@ -5,25 +5,29 @@ description: Shape what an endpoint of an Orbel Node.js API returns (public JSON
 
 # Shape a response
 
-| Return                                           | Answer                                            |
-| ------------------------------------------------ | ------------------------------------------------- |
-| a model, with `.returns(ProductResponse)`        | `200`, or `201` to a `POST`, with `{"data": ...}` |
-| a page, with `.returns(pageOf(ProductResponse))` | `200` with `data` and `meta`                      |
-| `created(location(product.id), product)`         | `201` with `Location`                             |
-| nothing, without `returns`                       | `204`                                             |
-| `throw new Problem(409, 'Already published.')`   | A problem document (RFC 9457)                     |
+| Return                                               | Answer                       |
+| ---------------------------------------------------- | ---------------------------- |
+| a model, with `.returns(ProductResponse)`            | `200` with `{"data": ...}`   |
+| a page, with `.returns(pageOf(ProductResponse))`     | `200` with `data` and `meta` |
+| `created(product)`, with `.creates(ProductResponse)` | `201` with `Location`        |
+| nothing, without `returns`                           | `204`                        |
 
-What `returns` takes is the public JSON, never the model: `ProductResponse`, in `src/<module>/interface/response.ts`, is a
-Zod schema that lists the public fields. A field that it does not list is never sent, so the model can change without
-breaking the clients.
+What `returns` and `creates` take is the public JSON, never the model: `ProductResponse`, in `src/<domain>/response.ts`, is a Zod
+schema that lists the public fields. A field that it does not list is never sent, so the model can change without breaking
+the clients.
 
-An unknown id answers `404` by itself, and a taken unique value `422`. A `GET` answers an `ETag`, and `304` to a matching
-`If-None-Match`. Before a change, `checkPrecondition(ProductResponse, current)` answers `412` when `If-Match` names another
-version.
+A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change, give `precondition(ProductResponse)` of
+the context to the service, then to `update` or `delete` of the table: `412` when `If-Match` names another version.
 
 # Errors
 
-The table already gives the `404` of an unknown id and the `422` of a taken unique value. For another refusal, the
-controller throws `new Problem(status, sentence)`: `409` for a conflict, `403` for a forbidden action. The `422` of an input
-comes from its schema: never build it by hand. Any other error answers `500`, is logged, and shows its cause only when
-`APP_DEBUG=true`.
+| Refusal                                                                     | Answer                                       |
+| --------------------------------------------------------------------------- | -------------------------------------------- |
+| An unknown id, a taken unique value                                         | `404`, `422`, by the table itself            |
+| A wrong input                                                               | `422`, by its schema: never build it by hand |
+| `throw new RefusedError('Already published.')`, in the model or the service | `409`                                        |
+| `throw new NotFoundError('...')`, in the model or the service               | `404`                                        |
+| `throw new Problem(403, '...')`, in a controller or a middleware            | The status, for a refusal of HTTP            |
+
+`RefusedError` and `NotFoundError` come from `@orbel/framework/domain` and know no HTTP. Every error is a problem document
+(RFC 9457). Any other one answers `500`, is logged, and shows its cause only when `APP_DEBUG=true`.

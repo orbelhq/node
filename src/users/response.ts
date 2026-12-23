@@ -5,4 +5,5 @@ export const UserResponse = z.object({
   id: z.int(),
   email: z.string(),
   name: z.string(),
+  active: z.boolean(),
 });

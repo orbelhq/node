@@ -15,7 +15,7 @@
 ## About Orbel
 
 This is the starting point of a new API with [Orbel for Node.js](https://github.com/orbelhq/node-framework), an open
-source framework for JSON APIs, organised by business domain. It comes with an example `users` module, its tests and a
+source framework for JSON APIs, organised by business domain. It comes with an example `users` domain, its tests and a
 Docker setup, so you can run your API and add your own endpoints right away.
 
 > **Warning:** Version 0.x is an alpha: its API may still change. It is not ready for production.
@@ -29,7 +29,7 @@ git clone https://github.com/orbelhq/node my-api
 cd my-api
 bun install            # also installs the git hooks
 cp .env.example .env
-bun run dev
+bun run dev            # applies the migrations, then serves the API
 ```
 
 Then try it:
@@ -45,21 +45,21 @@ http://localhost:8000/docs shows every route in a browser, with a form that send
 
 ## Project Structure
 
-| Path                        | What it holds                                                  |
-| --------------------------- | -------------------------------------------------------------- |
-| `routes/api.ts`             | The middlewares, and the modules of each version               |
-| `src/users/index.ts`        | The façade: what the routes and the other modules use          |
-| `src/users/interface/`      | The routes, the controller and the public JSON                 |
-| `src/users/application/`    | The use cases, with their validated params                     |
-| `src/users/domain/`         | The model                                                      |
-| `src/users/infrastructure/` | The access to the table                                        |
-| `database/migrations/`      | The tables of the database, one `.sql` file per change         |
-| `database/seeds/`           | The fake rows of `orbel db seed`, a file per module            |
-| `.ai/skills/`               | What an AI agent reads to add a module, a route or a migration |
-| `tests/feature/`            | The tests that call the API, a file per module                 |
-| `tests/unit/`               | The tests of each file of `src/`, at the same path             |
-| `src/main.ts`               | The process: reads the environment, serves until SIGTERM       |
-| `src/orbel.ts`              | The command `orbel` of the project                             |
+| Path                      | What it holds                                                  |
+| ------------------------- | -------------------------------------------------------------- |
+| `routes/api.ts`           | The middlewares, and the domains of each version               |
+| `src/users/routes.ts`     | The endpoints of the users                                     |
+| `src/users/controller.ts` | What answers each of them                                      |
+| `src/users/params.ts`     | What a client may send, validated                              |
+| `src/users/response.ts`   | The public JSON                                                |
+| `src/users/service.ts`    | The use cases                                                  |
+| `src/users/user.ts`       | The model, with its rules                                      |
+| `database/migrations/`    | The tables of the database, one `.sql` file per change         |
+| `database/seeds/`         | The fake rows of `orbel db seed`, a file per domain            |
+| `tests/feature/`          | The tests that call the API, a file per domain                 |
+| `src/main.ts`             | The process: reads the environment, serves until SIGTERM       |
+| `src/orbel.ts`            | The command `orbel` of the project                             |
+| `.ai/skills/`             | What an AI agent reads to add a domain, a route or a migration |
 
 [AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents.
 `bun run check` verifies the work, as CI does.
@@ -68,11 +68,11 @@ http://localhost:8000/docs shows every route in a browser, with a form that send
 
 ```bash
 bunx orbel make resource Product name:string price:number
+bunx orbel migrate
 ```
 
-This writes the module `src/products/`, with its routes, controller, service, params, model and table,
-all with their tests, and adds `productsRoutes` to the last version of `routes/api.ts`. A field is a `string`, `email`, `url`, `uuid`,
-`date`, `datetime`, `integer`, `number` or `boolean`.
+This writes the domain `src/products/`, its migration and its tests, and adds `productsRoutes` to the last version of
+`routes/api.ts`. A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
 
 When the API is designed first, write its OpenAPI document in JSON, then:
 
@@ -80,8 +80,8 @@ When the API is designed first, write its OpenAPI document in JSON, then:
 bunx orbel make api openapi.json
 ```
 
-This writes the same module for each `POST /v1/products` of the document, with the fields of its JSON body. It leaves
-the modules that exist alone, and says what it could not write, and why.
+This writes the same domain for each `POST /v1/products` of the document, with the fields of its JSON body. It leaves
+the domains that exist alone, and says what it could not write, and why.
 
 ## Commands
 
@@ -103,23 +103,21 @@ the modules that exist alone, and says what it could not write, and why.
 
 Add `--json` to any command for an output that a program reads.
 
-## From JSON Files to a Database
+## The Database
 
-The API starts with one JSON file per table, in `storage/data`: nothing to install, and a new field needs no migration.
-One process at a time writes them. When the model settles, move to a database without a change of the code:
+The rows live in SQLite, in `storage/database.sqlite`: it is included in Node.js, so there is nothing to install. For
+PostgreSQL or MySQL, the code of the domains stays the same:
 
-1. Describe each table in `database/migrations`: `0001_create_users.sql` is there, for SQLite.
-2. Set `STORAGE_DRIVER=database` and `DATABASE_URL` in `.env`.
-3. Run `bunx orbel migrate`. The rows of the JSON files stay where they are: they are not copied.
+1. Install the driver: `bun add pg` or `bun add mysql2`.
+2. Give it to the API in `routes/api.ts`:
 
-SQLite is included in Node.js. For PostgreSQL or MySQL, install its driver (`bun add pg` or `bun add mysql2`), give it
-to the API in `routes/api.ts`, and write the migrations in its SQL:
+   ```ts
+   import { postgres } from '@orbel/framework/postgres';
 
-```ts
-import { postgres } from '@orbel/framework/postgres';
+   const app = new App(config, [postgres]);
+   ```
 
-const app = new App(config, [postgres]);
-```
+3. Set `DATABASE_URL` in `.env`, and write the migrations in its SQL.
 
 | Database   | The column `id`                                      |
 | ---------- | ---------------------------------------------------- |
@@ -135,13 +133,12 @@ A MySQL server without TLS on your computer also needs `?allowPublicKeyRetrieval
 docker compose up --build
 ```
 
-The API answers on http://localhost:8000 with the settings of `.env`, as a user without rights, and keeps its data
-in a volume. Without `.env`, it runs in production mode. With a
-database, apply the migrations with `docker compose run --rm api node src/orbel.ts migrate`.
+The container applies the migrations, then answers on http://localhost:8000 with the settings of `.env`, as a user without
+rights, and keeps its data in a volume. Without `.env`, it runs in production mode.
 
 ## Before Going Online
 
-The routes of `src/users/interface/routes.ts` are an example, open to anyone: protect those that change data with a session, or
+The routes of `src/users/routes.ts` are an example, open to anyone: protect those that change data with a session, or
 remove them. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how.
 
 ## Documentation

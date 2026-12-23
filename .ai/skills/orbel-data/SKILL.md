@@ -1,24 +1,40 @@
 ---
 name: orbel-data
-description: Store the data of an Orbel Node.js API (JSON files or SQL, migrations, seeds). Use when moving to a database, writing a migration, a query or fake rows.
+description: Store the data of an Orbel Node.js API in its SQL database (tables, migrations, business rules, seeds). Use when writing a migration, a query, a rule on what is stored or fake rows.
 ---
 
 # Store data
 
-The service of a module keeps its model in the table of `infrastructure/table.ts`:
-`storage.table('products', Product, { unique: ['code'] })` gives
-`paginate`, `first`, `find`, `findMany`, `create`, `update` and `delete`, all asynchronous. The model is a Zod schema with
-its `id`. `paginate(page, { where: { name }, sort: '-id' })` filters by equal values: an `undefined` one is left out.
+The service of a domain opens its table: `storage.table('products', Product, { unique: ['code'] })`. The model is a Zod
+schema with its `id`. Every call is awaited:
 
-| `.env`                          | Where the rows live                                    |
-| ------------------------------- | ------------------------------------------------------ |
-| `STORAGE_DRIVER=json` (default) | One JSON file per table: `storage/data/products.json`  |
-| `STORAGE_DRIVER=database`       | The table `products` of the database of `DATABASE_URL` |
+| Call                                                  | What it does                                                         |
+| ----------------------------------------------------- | -------------------------------------------------------------------- |
+| `paginate(page, { where: { name }, sort: '-id' })`    | A page of the rows with equal values: an `undefined` one is left out |
+| `find(id)`, `findMany(ids)`, `first({ where, sort })` | One row, or many at once                                             |
+| `create(values)`                                      | Adds a row, and gives it with its id                                 |
+| `update(id, changes, check)`, `delete(id, check)`     | Changes or removes a row, once `check` accepts it                    |
+| `change(id, rule)`                                    | Reads, decides and writes in one step                                |
 
-The code is the same with both. JSON files need a single process. `DATABASE_URL` is `sqlite:storage/database.sqlite`,
-`postgres://user:password@host:5432/name` or `mysql://user:password@host:3306/name`. For PostgreSQL, run `bun add pg` and
-write `new App(config, [postgres])` in `routes/api.ts`, with `postgres` from `@orbel/framework/postgres`; for MySQL,
-`bun add mysql2` and `mysql` from `@orbel/framework/mysql`.
+A business rule is a function of the model, in `<model>.ts`. It gives the fields to change, or throws a `RefusedError` of
+`@orbel/framework/domain`, answered with `409`:
+
+```ts
+export function deactivated(user: User): Pick<User, 'active'> {
+  if (!user.active) {
+    throw new RefusedError('The user is already deactivated.');
+  }
+
+  return { active: false };
+}
+```
+
+The service calls `this.#table.change(id, deactivated)`: of two requests at once, the second gets what the first stored.
+
+`DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
+`mysql://user:password@host:3306/name`. For PostgreSQL, run `bun add pg` and write `new App(config, [postgres])` in
+`routes/api.ts`, with `postgres` from `@orbel/framework/postgres`; for MySQL, `bun add mysql2` and `mysql` from
+`@orbel/framework/mysql`.
 
 ## Migrations
 
@@ -39,6 +55,6 @@ never in the text of a query. Paginate every list; never query inside a loop: `f
 
 ## Seeds
 
-`database/seeds/<module>.ts` creates fake rows through the service, and `routes/api.ts` declares it with
-`app.addSeeds(seedUsers)`. `database/seeds/users.ts` is the example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
+`database/seeds/<domain>.ts` creates fake rows through the service, and `routes/api.ts` declares it with
+`app.seeds(seedUsers)`. `database/seeds/users.ts` is the example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
 `number(1, 100)`, `boolean()`, `date()` and `pick(['draft', 'published'])`. `bunx orbel db seed` runs them.

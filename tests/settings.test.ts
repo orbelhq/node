@@ -51,7 +51,7 @@ test('Prettier keeps its settings in .prettierrc.json alone', () => {
 
 test('package.json runs every step of the check', () => {
   expect(manifest.scripts).toEqual({
-    dev: 'node --watch --env-file-if-exists=.env src/main.ts',
+    dev: 'bunx orbel migrate && node --watch --env-file-if-exists=.env src/main.ts',
     start: 'node --env-file-if-exists=.env src/main.ts',
     check: 'bun run format && bun run types && bun run lint && bun run guard && bun run test && bun run audit',
     format: 'prettier --check .',

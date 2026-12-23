@@ -5,20 +5,32 @@ description: Add or change an endpoint of an Orbel Node.js API. Use when adding 
 
 # Add an endpoint
 
-1. The input, if any, in `src/<module>/application/params.ts`: `export const PublishParams = z.object({ at: z.iso.date() })`, with its
-   type of the same name.
-2. The rule in the service: `publish(id: number, { at }: PublishParams): Promise<Product>`.
-3. A method in `src/<module>/interface/controller.ts`, an arrow function that names what it reads:
-   `readonly publish = ({ params, body }: Context<ProductPath, unknown, PublishParams>): Promise<Product> => ...`.
-4. The route in `src/<module>/interface/routes.ts`: `router.post('/products/{id}/publish').summary('Publish a product')
-.body(PublishParams).returns(ProductResponse).handle(controller.publish)`. The calls type the method, which comes last.
-5. A test in `tests/feature/<module>.test.ts`, then `bun run check`.
+1. The input, if any, in `src/<domain>/params.ts`: `export const PublishParams = z.object({ at: z.iso.date() })`, with its type
+   of the same name.
+2. The use case in `service.ts`: `publish(id: number, { at }: PublishParams): Promise<Product>`.
+3. A method in `controller.ts`, an arrow function that names what it reads:
+   `readonly publish = ({ params, body }: Context<{ params: ById; body: PublishParams }>): Promise<Product> => ...`.
+4. The route, in a list of `routes.ts`: `route.post('/products/{id:int}/publish').summary('Publish a product')
+.body(PublishParams).returns(ProductResponse).handle(products.publish)`. The method comes last: the calls before type it.
+5. A test in `tests/feature/<domain>.test.ts`, then `bun run check`.
 
-| Read                                     | With                                                      |
-| ---------------------------------------- | --------------------------------------------------------- |
-| `{id}` and `{user_id}` of the path       | `params.id`, `params.user_id`: integers                   |
-| Another parameter, `{slug}`              | `params.slug`: a text                                     |
-| The query string and the body, validated | `query` and `body`, from the schemas of the route         |
-| `?page=2&per_page=20`                    | `page`, on a route that returns `pageOf(ProductResponse)` |
+| Read                                     | With                                                       |
+| ---------------------------------------- | ---------------------------------------------------------- |
+| `{id:int}` of the path                   | `params.id`, an integer from 1. `ById` is `{ id: number }` |
+| `{key:uuid}`, `{slug}`                   | `params.key`, a UUID, and `params.slug`, a text            |
+| The query string and the body, validated | `query` and `body`, from the schemas of the route          |
+| `?page=2&per_page=20`                    | `page`, on a route that returns `pageOf(ProductResponse)`  |
+
+Routes that share a prefix, a session or a middleware are a group, which is one element of the list:
+
+```ts
+route
+  .group('/products/{id:int}')
+  .requireSession(sessions)
+  .routes((product) => [
+    product.patch('').summary('Change a product').body(UpdateParams).returns(ProductResponse).handle(products.update),
+    product.delete('').summary('Delete a product').handle(products.delete),
+  ]);
+```
 
 What the method returns is in the skill `orbel-response`.

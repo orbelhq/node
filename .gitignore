@@ -1,3 +1,8 @@
 node_modules/
 coverage/
 .env
+# What orbel ai install copies from .ai/skills
+.claude/skills/
+.agents/skills/
+# The database of development, and the files of SQLite beside it
+storage/*.sqlite*

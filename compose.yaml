@@ -3,6 +3,8 @@ services:
   api:
     build: .
     init: true
+    # Several containers may start at once: one applies the migrations, and the others wait for it.
+    command: sh -c 'node src/orbel.ts migrate && exec node src/main.ts'
     ports:
       - '127.0.0.1:${PORT:-8000}:8000'
     # .env is for development: with APP_DEBUG=true, the port above answers this computer only.
