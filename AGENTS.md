@@ -9,27 +9,27 @@ that only serves JSON. The framework itself never lives here. The project starts
 ## Verify
 
 A task is finished only when `npm run check` passes. It runs, in order: Prettier, `tsc`, ESLint,
-`scripts/guard.sh`, the tests of `node --test` with coverage and `npm audit`. CI runs the same command. `npm install` installs the
+the guard, the tests of `node --test` with coverage and `npm audit`. CI runs the same command. `npm install` installs the
 git hooks: the fast checks before each commit, `npm run check` before each push. Node.js (`engines`) runs the TypeScript, the tests and the tools: there is no other runtime. A step you could not run is reported as not run, with its
 cause, never as passed.
 
-| Task                                                  | Command                                                     |
-| ----------------------------------------------------- | ----------------------------------------------------------- |
-| Verify                                                | `npm run check`                                             |
-| One step                                              | `npm run format`, `types`, `lint`, `guard`, `test`, `audit` |
-| Format                                                | `npx prettier --write .`                                    |
-| Write a domain, its routes and its tests              | `npx orbel make resource Product name:string`               |
-| Write the domains of an OpenAPI document              | `npx orbel make api openapi.json`                           |
-| List the routes, with their input for a program       | `npx orbel routes`, with `--json`                           |
-| Give the skills of `.ai/skills` to your AI agent      | `npx orbel ai install`                                      |
-| Start or deprecate a version of the API               | `npx orbel version new`, `npx orbel version deprecate 1`    |
-| Apply the migrations                                  | `npx orbel migrate`                                         |
-| Check the examples as projects                        | `sh scripts/examples.sh`                                    |
-| Migrate, serve, and start again at each change        | `npm run dev`                                               |
-| Write the JavaScript of the API in `dist/`            | `npm run build`                                             |
-| Serve the API                                         | `npm run start`                                             |
-| Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                          |
-| Try the routes on a page (with `APP_DEBUG=true`)      | http://localhost:8000/docs                                  |
+| Task                                                  | Command                                                             |
+| ----------------------------------------------------- | ------------------------------------------------------------------- |
+| Verify                                                | `npm run check`                                                     |
+| One step                                              | `npx orbel check format`, `types`, `lint`, `guard`, `test`, `audit` |
+| Format                                                | `npx prettier --write .`                                            |
+| Write a domain, its routes and its tests              | `npx orbel make resource Product name:string`                       |
+| Write the domains of an OpenAPI document              | `npx orbel make api openapi.json`                                   |
+| List the routes, with their input for a program       | `npx orbel routes`, with `--json`                                   |
+| Give the skills of `.ai/skills` to your AI agent      | `npx orbel ai install`                                              |
+| Start or deprecate a version of the API               | `npx orbel version new`, `npx orbel version deprecate 1`            |
+| Apply the migrations                                  | `npx orbel migrate`                                                 |
+| Check the examples as projects                        | `sh scripts/examples.sh`                                            |
+| Migrate, serve, and start again at each change        | `npm run dev`                                                       |
+| Write the JavaScript of the API in `dist/`            | `npm run build`                                                     |
+| Serve the API                                         | `npm run start`                                                     |
+| Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                                  |
+| Try the routes on a page (with `APP_DEBUG=true`)      | http://localhost:8000/docs                                          |
 
 ## Limits (blocking: `npm run check`)
 
@@ -54,7 +54,8 @@ cause, never as passed.
   `RAW_DATA`, `#helper`, `progressBar`; not `database` nor `TEMPLATE`. Object keys and type members are not
   checked: they spell the wire contract (`data`, `meta`). Destructure under a name of role: `const { data: user }`.
 - ESLint has its rules from the framework: `project()` of `@orbel/framework/eslint` is the whole `eslint.config.ts`, beside the examples, which `scripts/examples.sh` checks, and the
-  framework tests each of them. `tests/settings.test.ts` pins the settings of the other tools: loosening one fails `npm test`.
+  framework tests each of them. The guard, a step of `orbel check`, refuses a looser `tsconfig.json` or `.prettierrc.json`, and what no
+  linter sees: the framework holds it, with the options of every step.
 
 ## Never
 
@@ -64,7 +65,7 @@ Blocking, refused by `npm run check`:
   `prettier-ignore`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, a coverage ignore. No justification makes one
   acceptable: fix the cause.
 - A rule turned off or down to a warning, an override for some files, an ignored file, a second configuration or
-  an ignore file of a tool, a raised limit, a lower coverage, a changed script of `package.json`.
+  an ignore file of a tool or a raised limit.
 - A test left out: `only`, `skip`, `todo` or `expectFailure`, as a call or as an option of `node:test`.
 - The `Bun` global or a `bun` import: the code and its tests run on Node.js.
 - A test out of `tests/`, or a source file that nothing imports: coverage only sees the files a test loads.
@@ -72,7 +73,7 @@ Blocking, refused by `npm run check`:
 
 These cannot be checked by a tool; the reviewer refuses the pull request:
 
-- Change `scripts/guard.sh`, `tests/settings.test.ts`, `.githooks/`, `.github/` or a setting of a tool without a reason the pull
+- Change the script `check` of `package.json`, `.githooks/`, `.github/` or a setting of a tool without a reason the pull
   request states: CI runs the copy of the pull request, so these files are only as safe as their review.
 - Claim a file, symbol, API, CVE, metric or command you did not observe in the repository or a real tool output.
 - Weaken, delete or mock away a test so that it passes, or remove a security or quality requirement.
