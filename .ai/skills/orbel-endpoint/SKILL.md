@@ -38,4 +38,9 @@ route
   ]);
 ```
 
+A `POST` or a `PATCH` that must not run twice, such as a payment, says `.idempotent()`: the client sends an
+`Idempotency-Key`, and the same key gets the same answer. Its writes go through the tables and `app.storage`. Its table is
+a migration, `bunx orbel make migration create_idempotency_keys` ([its
+SQL](https://github.com/orbelhq/node/blob/0.x/examples/layered/database/migrations/0002_create_idempotency_keys.sql)).
+
 What the method returns is in the skill `orbel-response`.
