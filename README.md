@@ -22,15 +22,15 @@ source framework for JSON APIs, organised by business domain. It starts empty, w
 
 ## Getting Started
 
-You need Node.js 26 or later, which runs the API, and [Bun](https://bun.sh) 1.5, which installs and tests it.
+You need Node.js 26 or later, and nothing else: it runs the TypeScript of the API and its tests as they are.
 
 ```bash
 git clone https://github.com/orbelhq/node my-api
 cd my-api
-bun install            # also installs the git hooks
+npm install            # also installs the git hooks
 cp .env.example .env
-bunx orbel make resource Product name:string price:number
-bun run dev            # applies the migrations, then serves the API
+npx orbel make resource Product name:string price:number
+npm run dev            # applies the migrations, then serves the API
 ```
 
 Then try it:
@@ -71,13 +71,13 @@ Two examples show a domain, each one with its migration and its tests. Copy one 
   `infrastructure/` and `http/`.
 
 [AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents.
-`bun run check` verifies the work, as CI does.
+`npm run check` verifies the work, as CI does.
 
 ## Adding a Resource
 
 ```bash
-bunx orbel make resource Product name:string price:number
-bunx orbel migrate
+npx orbel make resource Product name:string price:number
+npx orbel migrate
 ```
 
 This writes the domain `src/products/`, its migration and its tests, and adds `productsRoutes` to the last version of
@@ -86,7 +86,7 @@ This writes the domain `src/products/`, its migration and its tests, and adds `p
 When the API is designed first, write its OpenAPI document in JSON, then:
 
 ```bash
-bunx orbel make api openapi.json
+npx orbel make api openapi.json
 ```
 
 This writes the same domain for each `POST /v1/products` of the document, with the fields of its JSON body. It leaves
@@ -94,30 +94,42 @@ the domains that exist alone, and says what it could not write, and why.
 
 ## Commands
 
-| Command                                              | What it does                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------- |
-| `bunx orbel list`                                    | List the commands                                                   |
-| `bunx orbel routes`                                  | List the routes of every version                                    |
-| `bunx orbel openapi --output=openapi.json`           | Write the OpenAPI 3.1 document                                      |
-| `bunx orbel check`                                   | Run every check, as `bun run check` does                            |
-| `bunx orbel serve`                                   | Serve the API                                                       |
-| `bunx orbel migrate`                                 | Apply the migrations of `database/migrations`                       |
-| `bunx orbel db seed`                                 | Fill the tables with fake rows                                      |
-| `bunx orbel make migration create_products`          | Write the next migration                                            |
-| `bunx orbel mcp`                                     | Give the routes, the OpenAPI document and the checks to an AI agent |
-| `bunx orbel ai install`                              | Copy the skills of `.ai/skills` where the AI agents read them       |
-| `bunx orbel up`                                      | Start the API with Docker                                           |
-| `bunx orbel version new`                             | Start the next version of the API from the last one                 |
-| `bunx orbel version deprecate --sunset=2027-07-01 1` | Announce the end of a version to its clients                        |
+| Command                                             | What it does                                                        |
+| --------------------------------------------------- | ------------------------------------------------------------------- |
+| `npx orbel list`                                    | List the commands                                                   |
+| `npx orbel routes`                                  | List the routes of every version                                    |
+| `npx orbel openapi --output=openapi.json`           | Write the OpenAPI 3.1 document                                      |
+| `npx orbel check`                                   | Run every check, as `npm run check` does                            |
+| `npx orbel serve`                                   | Serve the API                                                       |
+| `npx orbel migrate`                                 | Apply the migrations of `database/migrations`                       |
+| `npx orbel db seed`                                 | Fill the tables with fake rows                                      |
+| `npx orbel make migration create_products`          | Write the next migration                                            |
+| `npx orbel mcp`                                     | Give the routes, the OpenAPI document and the checks to an AI agent |
+| `npx orbel ai install`                              | Copy the skills of `.ai/skills` where the AI agents read them       |
+| `npx orbel up`                                      | Start the API with Docker                                           |
+| `npx orbel version new`                             | Start the next version of the API from the last one                 |
+| `npx orbel version deprecate --sunset=2027-07-01 1` | Announce the end of a version to its clients                        |
 
 Add `--json` to any command for an output that a program reads.
+
+## Without TypeScript on the Server
+
+`npm start` runs the TypeScript as it is. For a host that wants JavaScript, `npm run build` writes it in `dist/`:
+
+```bash
+npm run build
+node --env-file-if-exists=.env dist/src/orbel.js migrate
+node --env-file-if-exists=.env dist/src/main.js
+```
+
+The migrations stay in `database/migrations/`: send this folder, `package.json` and `node_modules/` with `dist/`.
 
 ## The Database
 
 The rows live in SQLite, in `storage/database.sqlite`: it is included in Node.js, so there is nothing to install. For
 PostgreSQL or MySQL, the code of the domains stays the same:
 
-1. Install the driver: `bun add pg` or `bun add mysql2`.
+1. Install the driver: `npm install pg` or `npm install mysql2`.
 2. Give it to the API in `bootstrap/app.ts`:
 
    ```ts
@@ -133,6 +145,9 @@ PostgreSQL or MySQL, the code of the domains stays the same:
 | SQLite     | `id INTEGER PRIMARY KEY AUTOINCREMENT`               |
 | PostgreSQL | `id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY` |
 | MySQL      | `id BIGINT AUTO_INCREMENT PRIMARY KEY`               |
+
+Prefer PostgreSQL for an API with `.idempotent()` routes: SQLite has one connection, so every other query waits while such a
+route runs.
 
 A MySQL server without TLS on your computer also needs `?allowPublicKeyRetrieval=true` at the end of `DATABASE_URL`.
 
@@ -154,9 +169,9 @@ and `GET /ready` answers `503` while its database is down, for a load balancer.
 
 ## Documentation
 
-The guide on [orbelhq.com](https://orbelhq.com) covers PHP and Go today; the one for Node.js is not written yet. Until
-then, the skills of [`.ai/skills/`](.ai/skills) explain each task, and the [README of the
-core](https://github.com/orbelhq/node-framework#readme) lists its features.
+The [guide](https://github.com/orbelhq/node-framework/blob/0.x/docs/guide.md) goes from an empty project to a server:
+TypeScript, the two forms of a domain, the database, concurrent writes, sessions and tests. The skills of
+[`.ai/skills/`](.ai/skills) explain each task.
 
 ## Contributing
 

@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
 import { testConfig } from '@orbel/framework/testing';
-import { expect, test } from 'bun:test';
 
 import { api } from '../../bootstrap/routes.ts';
 
@@ -8,6 +10,6 @@ test('the seeds add 20 users, once', async () => {
 
   await app.database.migrate();
 
-  expect(await app.seed()).toEqual({ users: 20 });
-  await expect(app.seed()).rejects.toThrow('The email field is already taken.');
+  assert.deepEqual(await app.seed(), { users: 20 });
+  await assert.rejects(app.seed(), /The email field is already taken/);
 });

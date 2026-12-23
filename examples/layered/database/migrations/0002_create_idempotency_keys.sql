@@ -1,5 +1,5 @@
--- create_idempotency_keys: the keys of the routes that say idempotent(). On MySQL, whose TEXT ends at 64 KB, response is a
--- MEDIUMTEXT.
+-- create_idempotency_keys: the keys of the routes that say idempotent(). `npx orbel make migration idempotency` writes it
+-- for the database of DATABASE_URL: on MySQL, whose TEXT ends at 64 KB, response is a MEDIUMTEXT.
 CREATE TABLE idempotency_keys (
     id VARCHAR(64) PRIMARY KEY,
     fingerprint VARCHAR(64) NOT NULL,

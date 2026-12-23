@@ -8,11 +8,21 @@ import { OrderResponse } from './response.ts';
  * The routes of the orders, for the module to declare.
  *
  * They are an example, open to anyone: before you put the API online, protect them with `.requireSession(sessions)`.
- * Without a session, all the clients share the keys of `Idempotency-Key`: they send random ones, such as UUIDs.
+ * An `Idempotency-Key` belongs to the account of the session, or else to the `Authorization` of the request. Without
+ * either, as here, all the clients share the keys: they send random ones, such as UUIDs.
  */
 export function ordersRoutes(useCases: OrderUseCases): RouteList {
   const orders = new OrderController(useCases);
 
+  return [
+    ...additions(orders),
+    route.get('/orders/{id:uuid}').summary('Show an order').returns(OrderResponse).handle(orders.show),
+    ...changes(orders),
+  ];
+}
+
+/** What places an order: a request that its client sends again places no other one. */
+function additions(orders: OrderController): RouteList {
   return [
     route
       .post('/orders')
@@ -21,8 +31,12 @@ export function ordersRoutes(useCases: OrderUseCases): RouteList {
       .creates(OrderResponse)
       .idempotent()
       .handle(orders.create),
-    route.get('/orders/{id:uuid}').summary('Show an order').returns(OrderResponse).handle(orders.show),
-    ...changes(orders),
+    route
+      .post('/orders/{id:uuid}/repeat')
+      .summary('Place an order again, once per Idempotency-Key')
+      .creates(OrderResponse)
+      .idempotent()
+      .handle(orders.repeat),
   ];
 }
 

@@ -6,3 +6,12 @@ export class OrderClosed extends Error {
     super(`The order is already ${status}.`);
   }
 }
+
+/** The order is no longer the one that the client read. */
+export class OrderChanged extends Error {
+  override readonly name = 'OrderChanged';
+
+  constructor() {
+    super('The order changed since you read it: read it again.');
+  }
+}

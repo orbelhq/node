@@ -12,8 +12,8 @@ updates:
     commit-message:
       prefix: ci
 
-  # The development tools of package.json and bun.lock.
-  - package-ecosystem: bun
+  # The development tools of package.json and package-lock.json.
+  - package-ecosystem: npm
     directory: /
     target-branch: 0.x
     schedule:

@@ -15,8 +15,8 @@ git remote add upstream https://github.com/orbelhq/node.git
 git switch -c fix/users-example upstream/0.x   # one branch per change, from the default branch
 
 # 2. Install the packages and the git hooks, work, then check
-bun install
-bun run check
+npm install
+npm run check
 
 # 3. One commit, then open the pull request against 0.x
 git commit -m "fix(users): answer 404 for a deleted user"
@@ -32,7 +32,7 @@ git push -u origin fix/users-example
 
 ## Definition of done
 
-- `bun run check` passes.
+- `npm run check` passes.
 - Tests cover the change.
 - `CHANGELOG.md` is updated under `Unreleased`.
 - One commit, following [Conventional Commits](https://www.conventionalcommits.org/). A code owner reviews it, then it is

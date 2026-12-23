@@ -1,5 +1,6 @@
-import { expect, test } from 'bun:test';
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
 
 import manifest from '../package.json' with { type: 'json' };
 import tsconfig from '../tsconfig.json' with { type: 'json' };
@@ -21,47 +22,50 @@ const strictOptions = [
   'forceConsistentCasingInFileNames',
 ] as const;
 
-test.each(strictOptions)('tsconfig.json turns %s on', (option) => {
-  expect(tsconfig.compilerOptions[option]).toBe(true);
+test('tsconfig.json turns every strict option on', () => {
+  assert.deepEqual(
+    strictOptions.filter((option) => !tsconfig.compilerOptions[option]),
+    [],
+  );
 });
 
 test('tsconfig.json allows neither unreachable code, unused labels nor unchecked libraries', () => {
   const { allowUnreachableCode, allowUnusedLabels, skipLibCheck } = tsconfig.compilerOptions;
 
-  expect([allowUnreachableCode, allowUnusedLabels, skipLibCheck]).toEqual([false, false, false]);
+  assert.deepEqual([allowUnreachableCode, allowUnusedLabels, skipLibCheck], [false, false, false]);
 });
 
 test('tsconfig.json checks src, bootstrap, database, tests and the root files, and excludes nothing', () => {
-  expect([tsconfig.include, Object.keys(tsconfig)]).toEqual([
-    ['src', 'bootstrap', 'database', 'tests', '*.ts'],
-    ['compilerOptions', 'include'],
-  ]);
-});
-
-test('bunfig.toml keeps the coverage of every line and function', () => {
-  const settings = readFileSync('bunfig.toml', 'utf8').replace(/^#.*\n/gm, '');
-
-  expect(settings).toBe(
-    '[test]\nroot = "tests"\ncoverage = true\ncoverageThreshold = 1\ncoverageSkipTestFiles = true\n',
+  assert.deepEqual(
+    [tsconfig.include, Object.keys(tsconfig)],
+    [
+      ['src', 'bootstrap', 'database', 'tests', '*.ts'],
+      ['compilerOptions', 'include'],
+    ],
   );
 });
 
 test('Prettier keeps its settings in .prettierrc.json alone', () => {
-  expect(JSON.parse(readFileSync('.prettierrc.json', 'utf8'))).toEqual({ printWidth: 120, singleQuote: true });
-  expect(Object.keys(manifest)).not.toContain('prettier');
+  assert.deepEqual(JSON.parse(readFileSync('.prettierrc.json', 'utf8')), { printWidth: 120, singleQuote: true });
+  assert.ok(!Object.keys(manifest).includes('prettier'));
 });
 
 test('package.json runs every step of the check', () => {
-  expect(manifest.scripts).toEqual({
-    dev: 'bunx orbel migrate && node --watch --env-file-if-exists=.env src/main.ts',
+  assert.deepEqual(manifest.scripts, {
+    dev: 'orbel migrate && node --watch --env-file-if-exists=.env src/main.ts',
+    build: 'tsc --noEmit false --outDir dist --rewriteRelativeImportExtensions',
     start: 'node --env-file-if-exists=.env src/main.ts',
-    check: 'bun run format && bun run types && bun run lint && bun run guard && bun run test && bun run audit',
+    check: ['format', 'types', 'lint', 'guard', 'test', 'audit'].map((step) => `node --run ${step}`).join(' && '),
     format: 'prettier --check .',
-    types: 'tsc --noEmit',
-    lint: 'bun --bun eslint --max-warnings 0 .',
+    types: 'tsc',
+    lint: 'eslint --flag unstable_native_nodejs_ts_config --max-warnings 0 .',
     guard: 'sh scripts/guard.sh',
-    test: 'bun test',
-    audit: 'bun audit',
+    test: [
+      'node --env-file=.env.test --test --test-timeout=60000 --experimental-test-coverage',
+      '--test-coverage-include="{src,bootstrap,database}/**/*.ts"',
+      '--test-coverage-lines=100 --test-coverage-functions=100 "tests/**/*.test.ts"',
+    ].join(' '),
+    audit: 'npm audit',
     prepare: 'git config core.hooksPath .githooks',
   });
 });

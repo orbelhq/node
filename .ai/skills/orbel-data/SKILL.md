@@ -32,16 +32,16 @@ export function deactivated(user: User): Pick<User, 'active'> {
 The service calls `this.#table.change(id, deactivated)`: of two requests at once, the second gets what the first stored.
 
 `DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
-`mysql://user:password@host:3306/name`. For PostgreSQL, run `bun add pg` and write `new App(config, [postgres])` in
-`bootstrap/app.ts`, with `postgres` from `@orbel/framework/postgres`; for MySQL, `bun add mysql2` and `mysql` from
+`mysql://user:password@host:3306/name`. For PostgreSQL, run `npm install pg` and write `new App(config, [postgres])` in
+`bootstrap/app.ts`, with `postgres` from `@orbel/framework/postgres`; for MySQL, `npm install mysql2` and `mysql` from
 `@orbel/framework/mysql`.
 
 ## Migrations
 
 ```sh
-bunx orbel make migration create_products   # database/migrations/0002_create_products.sql
-bunx orbel migrate                          # applies the new files, in order
-bunx orbel migrate status                   # applied or pending
+npx orbel make migration create_products   # database/migrations/0002_create_products.sql
+npx orbel migrate                          # applies the new files, in order
+npx orbel migrate status                   # applied or pending
 ```
 
 Write the SQL of your database, with an integer `id` that it gives itself, or a text one
@@ -58,4 +58,4 @@ never in the text of a query. Paginate every list; never query inside a loop: `f
 
 `database/seeds/<domain>.ts` creates fake rows through the service, and `bootstrap/routes.ts` declares it with
 `app.seeds(seedUsers)`. `examples/flat/database/seeds/users.ts` is an example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
-`number(1, 100)`, `boolean()`, `date()` and `pick(['draft', 'published'])`. `bunx orbel db seed` runs them.
+`number(1, 100)`, `boolean()`, `date()` and `pick(['draft', 'published'])`. `npx orbel db seed` runs them.

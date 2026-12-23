@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
 import { type Client, testClient } from '@orbel/framework/testing';
-import { expect, test } from 'bun:test';
 
 import { api } from '../../bootstrap/routes.ts';
 
@@ -17,8 +19,8 @@ test('an order is placed with its total, then shown', async () => {
   const [calls, path] = await apiWithOrder();
   const shown = await calls.get(path);
 
-  expect([shown.status, shown.headers.get('ETag')]).toEqual([200, '"1"']);
-  expect(await shown.json()).toEqual({
+  assert.deepEqual([shown.status, shown.headers.get('ETag')], [200, '"1"']);
+  assert.deepEqual(await shown.json(), {
     data: { ...sent, id: path.split('/').at(-1), status: 'placed', total: 7100 },
   });
 });
@@ -30,8 +32,21 @@ test('the same key places one order', async () => {
   const other = await calls.post('/v1/orders', { ...sent, customer: 'Grace' }, key);
   const missing = await calls.post('/v1/orders', sent);
 
-  expect(again.headers.get('Location')).toBe(path);
-  expect([again.status, other.status, missing.status]).toEqual([201, 422, 400]);
+  assert.equal(again.headers.get('Location'), path);
+  assert.deepEqual([again.status, other.status, missing.status], [201, 422, 400]);
+});
+
+test('an order is placed again, beside the first', async () => {
+  const [calls, path] = await apiWithOrder();
+  const key = { 'Idempotency-Key': 'second' };
+  const repeated = await calls.post(`${path}/repeat`, undefined, key);
+  const again = await calls.post(`${path}/repeat`, undefined, key);
+  const place = String(repeated.headers.get('Location'));
+
+  assert.notEqual(place, path);
+  assert.equal(again.headers.get('Location'), place);
+  assert.equal(repeated.status, 201);
+  assert.partialDeepStrictEqual(await (await calls.get(place)).json(), { data: { ...sent, status: 'placed' } });
 });
 
 test('an order is paid on the version that the client read', async () => {
@@ -39,8 +54,8 @@ test('an order is paid on the version that the client read', async () => {
   const paid = await calls.post(`${path}/pay`, undefined, { 'If-Match': '"1"' });
   const late = await calls.post(`${path}/cancel`, undefined, { 'If-Match': '"1"' });
 
-  expect([paid.status, late.status]).toEqual([200, 412]);
-  expect(await paid.json()).toMatchObject({ data: { status: 'paid' } });
+  assert.deepEqual([paid.status, late.status], [200, 412]);
+  assert.partialDeepStrictEqual(await paid.json(), { data: { status: 'paid' } });
 });
 
 test('a paid order is not cancelled', async () => {
@@ -50,7 +65,7 @@ test('a paid order is not cancelled', async () => {
 
   const refused = await calls.post(`${path}/cancel`, undefined, { 'If-Match': '"2"' });
 
-  expect(await refused.json()).toMatchObject({
+  assert.partialDeepStrictEqual(await refused.json(), {
     status: 409,
     title: 'The order is closed',
     detail: 'The order is already paid.',
@@ -63,5 +78,5 @@ test('a change names the version that it read, and an order that exists', async 
   const blind = await calls.post(`${path}/pay`, undefined);
   const missing = await calls.post(`${unknown}/pay`, undefined, { 'If-Match': '"1"' });
 
-  expect([blind.status, missing.status, (await calls.get(unknown)).status]).toEqual([428, 404, 404]);
+  assert.deepEqual([blind.status, missing.status, (await calls.get(unknown)).status], [428, 404, 404]);
 });

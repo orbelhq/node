@@ -12,7 +12,7 @@ const shown = z.object({
 });
 
 /** The JSON of an order, whose `ETag` is the version of the order. */
-export const OrderResponse = versioned(shown, (order: OrderView) => order.version);
+export const OrderResponse = versioned(shown, (order) => order.version);
 
 /** An order with its total, as its response reads it. */
 export type OrderView = Order['state'] & { readonly total: number };

@@ -1,4 +1,4 @@
-// The limits of AGENTS.md, and what each file of a domain may use. `bun run lint` fails on any issue.
+// The limits of AGENTS.md, and what each file of a domain may use. `npm run lint` fails on any issue.
 import { project } from '@orbel/framework/eslint';
 
 // `scripts/examples.sh` checks each example as a project, with these rules.

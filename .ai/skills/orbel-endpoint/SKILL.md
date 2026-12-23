@@ -12,7 +12,7 @@ description: Add or change an endpoint of an Orbel Node.js API. Use when adding 
    `readonly publish = ({ params, body }: Context<{ params: ById; body: PublishParams }>): Promise<Product> => ...`.
 4. The route, in a list of `routes.ts`: `route.post('/products/{id:int}/publish').summary('Publish a product')
 .body(PublishParams).returns(ProductResponse).handle(products.publish)`. The method comes last: the calls before type it.
-5. A test in `tests/feature/<domain>.test.ts`, then `bun run check`.
+5. A test in `tests/feature/<domain>.test.ts`, then `npm run check`.
 
 | Read                                     | With                                                       |
 | ---------------------------------------- | ---------------------------------------------------------- |
@@ -40,7 +40,8 @@ route
 
 A `POST` or a `PATCH` that must not run twice, such as a payment, says `.idempotent()`: the client sends an
 `Idempotency-Key`, and the same key gets the same answer. Its writes go through the tables and `app.storage`. Its table is
-a migration, `bunx orbel make migration create_idempotency_keys` ([its
-SQL](https://github.com/orbelhq/node/blob/0.x/examples/layered/database/migrations/0002_create_idempotency_keys.sql)).
+a migration, which `npx orbel make migration idempotency` writes: without it, the API does not start. A key belongs to the
+account of the session, or else to the `Authorization` of the request: without either, all the clients share the keys, so
+require a session. Prefer PostgreSQL: with SQLite, every query waits for the end of an idempotent handler.
 
 What the method returns is in the skill `orbel-response`.

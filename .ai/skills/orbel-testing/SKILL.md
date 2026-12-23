@@ -1,9 +1,11 @@
 ---
 name: orbel-testing
-description: Test an Orbel Node.js API. Use when adding or changing an endpoint, or when bun run check fails.
+description: Test an Orbel Node.js API. Use when adding or changing an endpoint, or when npm run check fails.
 ---
 
 # Test
+
+The tests run on Node.js, with `node:test` and `node:assert/strict`: `npm test`.
 
 `tests/feature/<domain>.test.ts` calls the routes of a domain as a client does. The tests keep the limits of AGENTS.md.
 
@@ -19,9 +21,10 @@ async function apiWithLamp(): Promise<Client> {
 
 test('a missing field is refused by name', async () => {
   const response = await (await apiWithLamp()).post('/v1/products', { name: 'Lamp' });
+  const problem: unknown = await response.json();
 
-  expect(response.status).toBe(422);
-  expect(await response.json()).toHaveProperty('errors.price', ['The price field is required.']);
+  assert.equal(response.status, 422);
+  assert.partialDeepStrictEqual(problem, { errors: { price: ['The price field is required.'] } });
 });
 ```
 
@@ -29,7 +32,7 @@ test('a missing field is refused by name', async () => {
   database in memory, whose tables the migrations just created, an empty cache and empty uploads. It calls the API without a
   server: `get`, `post`, `put`, `patch` and `delete` give a standard `Response`.
 - A setting comes second: `testClient(api, { debug: true })`.
-- A rule with many cases is tested on the model, without HTTP, in `tests/unit/`: `expect(() => deactivated(user)).toThrow(RefusedError)`.
+- A rule with many cases is tested on the model, without HTTP, in `tests/unit/`: `assert.throws(() => deactivated(user), RefusedError)`.
 - Headers come last: `calls.get('/v1/me', { Authorization: `Bearer ${token}` })`.
 - A file is sent in a `FormData`: `calls.post('/v1/avatars', form)`.
 - Every line and function is covered. A test is never skipped, weakened or mocked to pass: fix the code.

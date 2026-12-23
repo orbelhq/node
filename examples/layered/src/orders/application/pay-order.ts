@@ -1,7 +1,7 @@
 import type { Order } from '../domain/order.ts';
 import type { Orders } from '../domain/orders.ts';
 
-/** Pays an order, once `check` accepts the version of it that is stored. */
+/** Pays an order, unless it changed since the version that the client read. */
 export class PayOrder {
   readonly #orders: Orders;
 
@@ -9,11 +9,7 @@ export class PayOrder {
     this.#orders = orders;
   }
 
-  run(id: string, check: (version: number) => void): Promise<Order> {
-    return this.#orders.change(id, (order) => {
-      check(order.state.version);
-
-      return order.pay();
-    });
+  run(id: string, expected?: number): Promise<Order> {
+    return this.#orders.change(id, (order) => order.pay(expected));
   }
 }

@@ -6,8 +6,8 @@ description: Add a business domain to an Orbel Node.js API (model, params, servi
 # Add a domain
 
 ```sh
-bunx orbel make resource Product name:string price:number in_stock:boolean
-bunx orbel migrate
+npx orbel make resource Product name:string price:number in_stock:boolean
+npx orbel migrate
 ```
 
 The first word is the name of the model in PascalCase, then come its fields: `string`, `email`, `url`, `uuid`, `date`,
@@ -25,9 +25,9 @@ The first word is the name of the model in PascalCase, then come its fields: `st
 | `tests/feature/products.test.ts`                   | The tests that call its routes as a client does                              |
 
 It adds `productsRoutes` to the list of the last version in `bootstrap/routes.ts`. Then add the bounds of each field to
-`params.ts`, a `UNIQUE` constraint to the migration where one is needed, and run `bun run check`.
+`params.ts`, a `UNIQUE` constraint to the migration where one is needed, and run `npm run check`.
 
-Design first: when the contract is already an OpenAPI document in JSON, `bunx orbel make api openapi.json` writes a domain
+Design first: when the contract is already an OpenAPI document in JSON, `npx orbel make api openapi.json` writes a domain
 for each `POST /v1/products` in it, with the fields and the bounds of its body. A line `Not written` gives the path and
 the rule that the code would not follow, such as a free `pattern`: write that domain with `make resource`, then add the
 rule to its `params.ts`.

@@ -1,7 +1,7 @@
 # Only what the image needs; never .env, a database or the git history.
 *
 !package.json
-!bun.lock
+!package-lock.json
 !src
 !bootstrap
 !database

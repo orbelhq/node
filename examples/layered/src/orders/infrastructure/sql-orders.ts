@@ -1,4 +1,4 @@
-import type { Storage, Table } from '@orbel/framework/store';
+import type { Storage, Table } from '@orbel/framework/data';
 import { z } from 'zod';
 
 import { Order } from '../domain/order.ts';

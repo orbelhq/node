@@ -1,7 +1,7 @@
 import type { Order } from '../domain/order.ts';
 import type { Orders } from '../domain/orders.ts';
 
-/** Cancels an order, once `check` accepts the version of it that is stored. */
+/** Cancels an order, unless it changed since the version that the client read. */
 export class CancelOrder {
   readonly #orders: Orders;
 
@@ -9,11 +9,7 @@ export class CancelOrder {
     this.#orders = orders;
   }
 
-  run(id: string, check: (version: number) => void): Promise<Order> {
-    return this.#orders.change(id, (order) => {
-      check(order.state.version);
-
-      return order.cancel();
-    });
+  run(id: string, expected?: number): Promise<Order> {
+    return this.#orders.change(id, (order) => order.cancel(expected));
   }
 }

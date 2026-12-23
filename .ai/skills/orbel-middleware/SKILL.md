@@ -34,9 +34,9 @@ export function requireClient({ request }: Exchange, next: Next): Promise<Respon
 ```
 
 `Exchange`, `Next` and `Problem` come from `@orbel/framework`. A test of `tests/feature/` covers the refused and the accepted
-request, then `bun run check`.
+request, then `npm run check`.
 
 # Cache
 
 `app.cache.remember('stats.total', 300, count)` gives the value of the key, or that of `count()`, then kept for 300 seconds.
-`bunx orbel cache clear` empties it, the sessions included.
+`npx orbel cache clear` empties it, the sessions included.
