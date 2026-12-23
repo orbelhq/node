@@ -21,7 +21,7 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@orbel/framework": "0.1.0-alpha.6",
+    "@orbel/framework": "0.1.0-alpha.7",
     "kysely": "0.29.10",
     "zod": "4.6.7"
   },

@@ -54,7 +54,7 @@ test('an order is paid on the version that the client read', async () => {
   const paid = await calls.post(`${path}/pay`, undefined, { 'If-Match': '"1"' });
   const late = await calls.post(`${path}/cancel`, undefined, { 'If-Match': '"1"' });
 
-  assert.deepEqual([paid.status, late.status], [200, 412]);
+  assert.deepEqual([paid.status, paid.headers.get('ETag'), late.status], [200, '"2"', 412]);
   assert.partialDeepStrictEqual(await paid.json(), { data: { status: 'paid' } });
 });
 
