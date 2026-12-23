@@ -11,17 +11,12 @@
     "dev": "orbel migrate && node --watch --env-file-if-exists=.env src/main.ts",
     "build": "tsc --noEmit false --outDir dist --rewriteRelativeImportExtensions",
     "start": "node --env-file-if-exists=.env src/main.ts",
-    "check": "node --run format && node --run types && node --run lint && node --run guard && node --run test && node --run audit",
-    "format": "prettier --check .",
-    "types": "tsc",
-    "lint": "eslint --flag unstable_native_nodejs_ts_config --max-warnings 0 .",
-    "guard": "sh scripts/guard.sh",
-    "test": "node --env-file=.env.test --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include=\"{src,bootstrap,database}/**/*.ts\" --test-coverage-lines=100 --test-coverage-functions=100 \"tests/**/*.test.ts\"",
-    "audit": "npm audit",
+    "check": "orbel check",
+    "test": "orbel check test",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@orbel/framework": "1.0.0",
+    "@orbel/framework": "1.1.0",
     "kysely": "0.29.10",
     "zod": "4.6.7"
   },

@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+The core moves to [1.1.0](https://github.com/orbelhq/node-framework/releases/tag/v1.1.0).
+
+### Changed
+
+- `npm run check` is `orbel check`: the framework holds the steps and the settings that they refuse to loosen. The project no
+  longer has `scripts/guard.sh`, `tests/settings.test.ts` nor a script for each step: `npx orbel check lint` runs one.
+
 ### Fixed
 
 - Dependabot no longer fails on TypeScript 7, which typescript-eslint does not support yet.
