@@ -25,11 +25,11 @@ test('a missing field is refused by name', async () => {
 });
 ```
 
-- `api` is that of `routes/api.ts`. `testClient(api)` of `@orbel/framework/testing` gives each test an API of its own: a
+- `api` is that of `bootstrap/routes.ts`. `testClient(api)` of `@orbel/framework/testing` gives each test an API of its own: a
   database in memory, whose tables the migrations just created, an empty cache and empty uploads. It calls the API without a
   server: `get`, `post`, `put`, `patch` and `delete` give a standard `Response`.
 - A setting comes second: `testClient(api, { debug: true })`.
-- A rule with many cases is tested on the model, without HTTP: `expect(() => deactivated(user)).toThrow(RefusedError)`.
+- A rule with many cases is tested on the model, without HTTP, in `tests/unit/`: `expect(() => deactivated(user)).toThrow(RefusedError)`.
 - Headers come last: `calls.get('/v1/me', { Authorization: `Bearer ${token}` })`.
 - A file is sent in a `FormData`: `calls.post('/v1/avatars', form)`.
 - Every line and function is covered. A test is never skipped, weakened or mocked to pass: fix the code.

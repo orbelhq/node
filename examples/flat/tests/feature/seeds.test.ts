@@ -1,7 +1,7 @@
 import { testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
-import { api } from '../../routes/api.ts';
+import { api } from '../../bootstrap/routes.ts';
 
 test('the seeds add 20 users, once', async () => {
   const app = api(testConfig());

@@ -16,8 +16,10 @@ What `returns` and `creates` take is the public JSON, never the model: `ProductR
 schema that lists the public fields. A field that it does not list is never sent, so the model can change without breaking
 the clients.
 
-A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change, give `precondition(ProductResponse)` of
-the context to the service, then to `update` or `delete` of the table: `412` when `If-Match` names another version.
+A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change, the route says `.precondition()`, and the
+method gives `precondition.on(ProductResponse)` of the context to the service, then to `update` or `delete` of the table:
+`412` when `If-Match` names another version. `.requirePrecondition()` answers `428` to a write without it. A model with a
+version of its own shows it with `versioned(schema, (order) => order.version)`, checked by `precondition.version(...)`.
 
 # Errors
 
@@ -27,6 +29,7 @@ the context to the service, then to `update` or `delete` of the table: `412` whe
 | A wrong input                                                               | `422`, by its schema: never build it by hand |
 | `throw new RefusedError('Already published.')`, in the model or the service | `409`                                        |
 | `throw new NotFoundError('...')`, in the model or the service               | `404`                                        |
+| An error of a pure domain, listed by `app.problems([OrderClosed, 409])`     | The status given there                       |
 | `throw new Problem(403, '...')`, in a controller or a middleware            | The status, for a refusal of HTTP            |
 
 `RefusedError` and `NotFoundError` come from `@orbel/framework/domain` and know no HTTP. Every error is a problem document

@@ -5,7 +5,7 @@ description: Version the routes of an Orbel Node.js API and document them. Use w
 
 # Versions
 
-- The list `v1` of `routes/api.ts` is version 1, served under `/v1`: the routes of each domain, `productsRoutes`. A client may also send `Accept-Version: 1` on a path without a prefix.
+- The list `v1` of `bootstrap/routes.ts` is version 1, served under `/v1`: the routes of each domain, `productsRoutes`. A client may also send `Accept-Version: 1` on a path without a prefix.
 - A breaking change goes in a new version: `bunx orbel version new` copies the last list as `v2` and
   declares it with `app.version(2, ...v2)`. Give the domain that breaks a function `productsRoutesV2`, and list it in `v2` in
   place of `productsRoutes`. Adding a field or a route is not breaking.

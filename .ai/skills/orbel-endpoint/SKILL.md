@@ -28,7 +28,12 @@ route
   .group('/products/{id:int}')
   .requireSession(sessions)
   .routes((product) => [
-    product.patch('').summary('Change a product').body(UpdateParams).returns(ProductResponse).handle(products.update),
+    product
+      .patch('')
+      .summary('Change a product')
+      .body(UpdateProductParams)
+      .returns(ProductResponse)
+      .handle(products.update),
     product.delete('').summary('Delete a product').handle(products.delete),
   ]);
 ```

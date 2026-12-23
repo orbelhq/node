@@ -15,8 +15,8 @@
 ## About Orbel
 
 This is the starting point of a new API with [Orbel for Node.js](https://github.com/orbelhq/node-framework), an open
-source framework for JSON APIs, organised by business domain. It comes with an example `users` domain, its tests and a
-Docker setup, so you can run your API and add your own endpoints right away.
+source framework for JSON APIs, organised by business domain. It starts empty, with its tests and a Docker setup:
+`orbel make resource` writes your first domain, and [`examples/`](examples) shows two.
 
 > **Warning:** Version 0.x is an alpha: its API may still change. It is not ready for production.
 
@@ -29,15 +29,15 @@ git clone https://github.com/orbelhq/node my-api
 cd my-api
 bun install            # also installs the git hooks
 cp .env.example .env
+bunx orbel make resource Product name:string price:number
 bun run dev            # applies the migrations, then serves the API
 ```
 
 Then try it:
 
 ```bash
-curl localhost:8000/v1/users -H 'Content-Type: application/json' \
-  -d '{"email": "ada@example.com", "name": "Ada"}'
-curl 'localhost:8000/v1/users?sort=-id'
+curl localhost:8000/v1/products -H 'Content-Type: application/json' -d '{"name": "Lamp", "price": 35.5}'
+curl 'localhost:8000/v1/products?sort=-id'
 curl localhost:8000/openapi.json
 ```
 
@@ -45,21 +45,30 @@ http://localhost:8000/docs shows every route in a browser, with a form that send
 
 ## Project Structure
 
-| Path                      | What it holds                                                  |
-| ------------------------- | -------------------------------------------------------------- |
-| `routes/api.ts`           | The middlewares, and the domains of each version               |
-| `src/users/routes.ts`     | The endpoints of the users                                     |
-| `src/users/controller.ts` | What answers each of them                                      |
-| `src/users/params.ts`     | What a client may send, validated                              |
-| `src/users/response.ts`   | The public JSON                                                |
-| `src/users/service.ts`    | The use cases                                                  |
-| `src/users/user.ts`       | The model, with its rules                                      |
-| `database/migrations/`    | The tables of the database, one `.sql` file per change         |
-| `database/seeds/`         | The fake rows of `orbel db seed`, a file per domain            |
-| `tests/feature/`          | The tests that call the API, a file per domain                 |
-| `src/main.ts`             | The process: reads the environment, serves until SIGTERM       |
-| `src/orbel.ts`            | The command `orbel` of the project                             |
-| `.ai/skills/`             | What an AI agent reads to add a domain, a route or a migration |
+| Path                   | What it holds                                                        |
+| ---------------------- | -------------------------------------------------------------------- |
+| `bootstrap/app.ts`     | What every domain shares: the middlewares, the limit of each client  |
+| `bootstrap/routes.ts`  | The domains of each version, a line each, then the seeds             |
+| `src/<domain>/`        | A domain. `src/` holds nothing else, but the two files that start it |
+| ↳ `routes.ts`          | Its endpoints                                                        |
+| ↳ `controller.ts`      | What answers each of them                                            |
+| ↳ `params.ts`          | What a client may send, validated                                    |
+| ↳ `response.ts`        | The public JSON                                                      |
+| ↳ `service.ts`         | The use cases                                                        |
+| ↳ `<model>.ts`         | The model, with its rules                                            |
+| `database/migrations/` | The tables of the database, one `.sql` file per change               |
+| `database/seeds/`      | The fake rows of `orbel db seed`, a file per domain                  |
+| `tests/`               | `feature/` calls the API as a client does, `unit/` tests the rules   |
+| `src/main.ts`          | The process: reads the environment, serves until SIGTERM             |
+| `src/orbel.ts`         | The command `orbel` of the project                                   |
+| `.ai/skills/`          | What an AI agent reads to add a domain, a route or a migration       |
+
+Two examples show a domain, each one with its migration and its tests. Copy one over the project to run it,
+`cp -R examples/flat/. .`, or delete `examples/`:
+
+- [`examples/flat`](examples/flat): the users, a file per role. It is the form that `orbel make resource` writes.
+- [`examples/layered`](examples/layered): the orders, whose rules are pure TypeScript, in `domain/`, `application/`,
+  `infrastructure/` and `http/`.
 
 [AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents.
 `bun run check` verifies the work, as CI does.
@@ -72,7 +81,7 @@ bunx orbel migrate
 ```
 
 This writes the domain `src/products/`, its migration and its tests, and adds `productsRoutes` to the last version of
-`routes/api.ts`. A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
+`bootstrap/routes.ts`. A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
 
 When the API is designed first, write its OpenAPI document in JSON, then:
 
@@ -109,12 +118,12 @@ The rows live in SQLite, in `storage/database.sqlite`: it is included in Node.js
 PostgreSQL or MySQL, the code of the domains stays the same:
 
 1. Install the driver: `bun add pg` or `bun add mysql2`.
-2. Give it to the API in `routes/api.ts`:
+2. Give it to the API in `bootstrap/app.ts`:
 
    ```ts
    import { postgres } from '@orbel/framework/postgres';
 
-   const app = new App(config, [postgres]);
+   return new App(config, [postgres]).use(throttle({ requests: 60, seconds: 60 }));
    ```
 
 3. Set `DATABASE_URL` in `.env`, and write the migrations in its SQL.
@@ -138,9 +147,8 @@ rights, and keeps its data in a volume. Without `.env`, it runs in production mo
 
 ## Before Going Online
 
-The routes of `src/users/routes.ts` are an example, open to anyone: protect those that change data with a session, or
-remove them. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how. Keep `APP_DEBUG=false` on a server,
-and set `APP_HOSTS`. Each client may send 60 requests a minute, as `routes/api.ts` says. Behind a proxy, set
+The routes that `orbel make resource` writes are open to anyone: protect those that change data with a session. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how. Keep `APP_DEBUG=false` on a server,
+and set `APP_HOSTS`. Each client may send 60 requests a minute, as `bootstrap/app.ts` says. Behind a proxy, set
 `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address. `GET /health` answers while the API runs,
 and `GET /ready` answers `503` while its database is down, for a load balancer.
 

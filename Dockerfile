@@ -9,7 +9,7 @@ WORKDIR /app
 COPY --from=packages /app/node_modules node_modules
 COPY package.json ./
 COPY src src
-COPY routes routes
+COPY bootstrap bootstrap
 COPY database database
 RUN mkdir storage && chown node:node storage
 USER node
