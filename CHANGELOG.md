@@ -8,6 +8,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - Dependabot no longer fails on TypeScript 7, which typescript-eslint does not support yet.
+- The skill `orbel-sessions` starts a session with the id of its account, then its values, as `sessions.start` takes them.
 
 ## [1.0.0] - 2026-12-23
 
