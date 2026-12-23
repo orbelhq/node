@@ -8,12 +8,12 @@ description: Validate the input of an Orbel Node.js endpoint with Zod. Use when 
 The input is a Zod schema of `src/<domain>/params.ts`, given to the route with `.query(...)` or `.body(...)`:
 
 ```ts
-export const CreateParams = z.object({
+export const CreatePhotoParams = z.object({
   email: z.email().max(254),
   name: z.string().min(1).max(80),
 });
 
-export type CreateParams = z.infer<typeof CreateParams>;
+export type CreatePhotoParams = z.infer<typeof CreatePhotoParams>;
 ```
 
 Only the fields of the schema reach the controller. A failure answers `422` with every wrong field, before the controller
@@ -24,7 +24,7 @@ framework: write no message in a schema.
 - Dates are texts: `z.iso.date()` for `2026-12-31`, and `z.iso.datetime({ offset: true })` for a time.
 - A query string is read as the types of its schema: `?rank=2` gives `2` to `z.int()`. The sorts of a list are named:
   `z.enum(['id', '-id', 'name']).default('id')`.
-- `UpdateParams = CreateParams.partial()`: only the fields sent change. A field that a client may clear is `.nullable()`.
+- `UpdatePhotoParams = CreatePhotoParams.partial()`: only the fields sent change. A field that a client may clear is `.nullable()`.
 - A unique value is an option of the table, `{ unique: ['email'] }`, which answers `422`; keep a `UNIQUE` constraint in the
   migration too.
 - That another resource exists is a rule of the service: `await this.#venues.find(venue_id)` answers `404` when it does not.
@@ -46,7 +46,7 @@ export class PhotoService {
     this.#uploads = uploads;
   }
 
-  async create({ title, image }: CreateParams): Promise<Photo> {
+  async create({ title, image }: CreatePhotoParams): Promise<Photo> {
     return this.#table.create({ title, path: await this.#uploads.store(image, 'photos') });
   }
 }

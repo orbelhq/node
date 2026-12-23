@@ -1,7 +1,7 @@
 import { type Client, testClient } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
-import { api } from '../../routes/api.ts';
+import { api } from '../../bootstrap/routes.ts';
 
 const sent = { email: 'ada@example.com', name: 'Ada' };
 const ada = { id: 1, ...sent, active: true };
@@ -79,4 +79,10 @@ test('a user is deactivated once', async () => {
 
   expect([first.status, await first.json()]).toEqual([200, { data: { ...ada, active: false } }]);
   expect([second.status, await second.json()]).toMatchObject([409, { detail: 'The user is already deactivated.' }]);
+});
+
+test('a client may choose the version in a header', async () => {
+  const response = await (await testClient(api)).get('/users/42', { 'Accept-Version': '1' });
+
+  expect(await response.json()).toMatchObject({ status: 404, detail: 'Nothing in users has the id 42.' });
 });

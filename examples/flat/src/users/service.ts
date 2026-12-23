@@ -1,6 +1,6 @@
-import type { Page, PageRequest, Precondition, Storage, Table } from '@orbel/framework/store';
+import type { Check, Page, PageRequest, Storage, Table } from '@orbel/framework/store';
 
-import type { CreateParams, ListParams, UpdateParams } from './params.ts';
+import type { CreateUserParams, ListUsersParams, UpdateUserParams } from './params.ts';
 import { deactivated, User } from './user.ts';
 
 /**
@@ -14,7 +14,7 @@ export class UserService {
     this.#table = storage.table('users', User, { unique: ['email'] });
   }
 
-  list(page: PageRequest, { name, sort }: ListParams): Promise<Page<User>> {
+  list(page: PageRequest, { name, sort }: ListUsersParams): Promise<Page<User>> {
     return this.#table.paginate(page, { where: { name }, sort });
   }
 
@@ -22,17 +22,17 @@ export class UserService {
     return this.#table.find(id);
   }
 
-  create(params: CreateParams): Promise<User> {
+  create(params: CreateUserParams): Promise<User> {
     return this.#table.create({ ...params, active: true });
   }
 
   /** Changes the fields given, once `check` accepts the stored user. */
-  update(id: number, params: UpdateParams, check?: Precondition<User>): Promise<User> {
+  update(id: number, params: UpdateUserParams, check?: Check<User>): Promise<User> {
     return this.#table.update(id, params, check);
   }
 
   /** Deletes the user, once `check` accepts it. */
-  delete(id: number, check?: Precondition<User>): Promise<void> {
+  delete(id: number, check?: Check<User>): Promise<void> {
     return this.#table.delete(id, check);
   }
 

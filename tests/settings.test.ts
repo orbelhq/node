@@ -31,9 +31,9 @@ test('tsconfig.json allows neither unreachable code, unused labels nor unchecked
   expect([allowUnreachableCode, allowUnusedLabels, skipLibCheck]).toEqual([false, false, false]);
 });
 
-test('tsconfig.json checks src, routes, database, tests and the root files, and excludes nothing', () => {
+test('tsconfig.json checks src, bootstrap, database, tests and the root files, and excludes nothing', () => {
   expect([tsconfig.include, Object.keys(tsconfig)]).toEqual([
-    ['src', 'routes', 'database', 'tests', '*.ts'],
+    ['src', 'bootstrap', 'database', 'tests', '*.ts'],
     ['compilerOptions', 'include'],
   ]);
 });
@@ -41,7 +41,9 @@ test('tsconfig.json checks src, routes, database, tests and the root files, and 
 test('bunfig.toml keeps the coverage of every line and function', () => {
   const settings = readFileSync('bunfig.toml', 'utf8').replace(/^#.*\n/gm, '');
 
-  expect(settings).toBe('[test]\ncoverage = true\ncoverageThreshold = 1\ncoverageSkipTestFiles = true\n');
+  expect(settings).toBe(
+    '[test]\nroot = "tests"\ncoverage = true\ncoverageThreshold = 1\ncoverageSkipTestFiles = true\n',
+  );
 });
 
 test('Prettier keeps its settings in .prettierrc.json alone', () => {

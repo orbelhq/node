@@ -4,7 +4,7 @@ The single source of rules for every agent and every human. `CLAUDE.md`, `.githu
 `.cursor/rules/project.mdc` only point here.
 
 This is the skeleton of the Orbel framework for Node.js: an API built with `@orbel/framework`, written in TypeScript,
-that only serves JSON. The framework itself never lives here. The domain `users` shows how a domain is written: replace it with yours.
+that only serves JSON. The framework itself never lives here. The project starts empty: `examples/` shows how a domain is written.
 
 ## Verify
 
@@ -25,6 +25,7 @@ cause, never as passed.
 | Give the skills of `.ai/skills` to your AI agent      | `bunx orbel ai install`                                     |
 | Start or deprecate a version of the API               | `bunx orbel version new`, `bunx orbel version deprecate 1`  |
 | Apply the migrations                                  | `bunx orbel migrate`                                        |
+| Check the examples as projects                        | `sh scripts/examples.sh`                                    |
 | Migrate, serve, and start again at each change        | `bun run dev`                                               |
 | Serve the API                                         | `bun run start`                                             |
 | Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                          |
@@ -40,7 +41,7 @@ cause, never as passed.
 | Nesting of blocks (`if`, loops, `switch`, `try`) in a function                                           | 2         | ESLint `max-depth`                             |
 | Nesting with a function literal in a function (a closure counts as a block)                              | 2         | ESLint `no-restricted-syntax`                  |
 | Vague names: `data`, `item(s)`, `temp`, `tmp`, `helper(s)`, `manager(s)`, `util(s)`, `foo`, `bar`, `baz` | 0         | ESLint `no-restricted-syntax`, guard for files |
-| A role of a domain that a file may not use (see Where code goes), or a dynamic `import()`                | 0         | ESLint, guard for the flat folder              |
+| A role of a domain that a file may not use (see Where code goes), or a dynamic `import()`                | 0         | ESLint, guard for the folders                  |
 | Parameters of a function or a constructor                                                                | 3         | ESLint `@typescript-eslint/max-params`         |
 | Lines of a file / characters of a line                                                                   | 300 / 120 | ESLint `max-lines`, `max-len`, Prettier        |
 | Covered lines and functions of every file a test loads                                                   | 100%      | `bun test` (`bunfig.toml`)                     |
@@ -50,7 +51,7 @@ cause, never as passed.
 - A vague word counts as a whole name or a word of one, wherever the name is declared: `userData`, `$data`,
   `RAW_DATA`, `#helper`, `progressBar`; not `database` nor `TEMPLATE`. Object keys and type members are not
   checked: they spell the wire contract (`data`, `meta`). Destructure under a name of role: `const { data: user }`.
-- ESLint has its rules from the framework: `project()` of `@orbel/framework/eslint` is the whole `eslint.config.ts`, and the
+- ESLint has its rules from the framework: `project()` of `@orbel/framework/eslint` is the whole `eslint.config.ts`, beside the examples, which `scripts/examples.sh` checks, and the
   framework tests each of them. `tests/settings.test.ts` pins the settings of the other tools: loosening one fails `bun test`.
 
 ## Never
@@ -82,8 +83,8 @@ These cannot be checked by a tool; the reviewer refuses the pull request:
 
 ## Parity
 
-For the repository `orbelhq/node` only: a project made from it deletes this section and
-`.github/workflows/parity.yml`. The skeletons of all languages share one approach: the same split of a domain, the same
+For the repository `orbelhq/node` only: a project made from it deletes this section, `examples/`,
+`scripts/examples.sh` and `.github/workflows/parity.yml`. The skeletons of all languages share one approach: the same split of a domain, the same
 folders, the same names for the same concepts. [The table of the skeletons](https://github.com/orbelhq/.github/blob/main/parity/skeletons.md)
 says where each one keeps each concept.
 
@@ -94,11 +95,12 @@ says where each one keeps each concept.
 
 ## Where code goes
 
-`src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` is the only file of routes: it
-holds the middlewares, the seeds, and a list for each version, `const v1 = [usersRoutes]`. `database/migrations/` holds the
-tables, one `.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
+`src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `bootstrap/app.ts` sets what every domain shares:
+the middlewares and the limit of each client, one of your own in `bootstrap/middleware/`. `bootstrap/routes.ts` lists the
+domains of each version, `const v1 = [usersRoutes]`, then the seeds. `database/migrations/` holds the tables, one `.sql`
+file per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
 
-Each domain is a flat folder, `src/<domain>/`, with a file per role:
+Each folder of `src/` is a domain. It is flat, `src/<domain>/`, with a file per role:
 
 | File            | Holds                                                                                 | Never uses                        |
 | --------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
@@ -109,13 +111,26 @@ Each domain is a flat folder, `src/<domain>/`, with a file per role:
 | `service.ts`    | The use cases on its table, which every other domain goes through                     | HTTP, the response                |
 | `<model>.ts`    | The model: what is stored, and the rules that it keeps by itself                      | HTTP, any other role              |
 
-- Another domain is reached through its `service.ts` and its model, never through its table. A seed does the same.
-- A domain may add a file for a role of its own, such as the client of another API: `src/orders/payments.ts`. It holds no
-  folder. Nothing is written in advance: no empty file, second model, repository interface or event without a need.
-- Dependencies are explicit: a service receives what it uses in its constructor.
+A domain whose rules weigh more than its storage is written in layers instead, as `examples/layered/` shows. Start flat, and
+move to the layers when the rules ask for it:
+
+| Folder or file    | Holds                                                                                    | Never uses                                    |
+| ----------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `domain/`         | The entities, their rules, their errors, and the ports: pure TypeScript                  | Anything but its own files                    |
+| `application/`    | The use cases, a class each                                                              | `infrastructure/`, `http/`, the storage, HTTP |
+| `infrastructure/` | The adapters of the ports: the tables, the clients of other APIs                         | `http/`                                       |
+| `http/`           | The routes, the controller, the params and the response                                  | `infrastructure/`, the storage                |
+| `module.ts`       | A function that binds each port to its adapter, gives the errors a status and the routes | The routes and the storage of another domain  |
+
+- Another domain is reached through its service, or its use cases, with their params, and its model, never through its
+  table. A seed does the same.
+- A flat domain may add a file for a role of its own, such as the client of another API: `src/orders/payments.ts`. Nothing is
+  written in advance: no empty file, second model, repository interface or event without a need.
+- Dependencies are explicit: a service receives what it uses in its constructor. Every request shares it: its fields are
+  `readonly`.
 
 Every test is in `tests/`. `tests/feature/` calls the API as a client does, a file per domain, `users.test.ts`, with one for
-the API itself, `api.test.ts`. A rule with many cases has a test of its own, which calls the model or the service.
+the API itself, `api.test.ts`. `tests/unit/` tests the rules of a model without HTTP nor a database.
 
 ## Code
 
@@ -131,17 +146,17 @@ the API itself, `api.test.ts`. A rule with many cases has a test of its own, whi
   `{slug}` a text. `route.group('/admin').requireSession(sessions).routes((admin) => [admin.get('/users')...])` shares what
   several routes have in common.
 - A method of a controller is an arrow function held by the class, which names what it reads:
-  `Context<{ params: ById; body: UpdateParams }>`.
+  `Context<{ params: ById; body: UpdateUserParams }>`.
 - `returns` is the public JSON contract, never the model: only the fields it declares are sent. `pageOf(UserResponse)`
   answers a page with its `meta`; without it the route answers 204; `creates` with `created(value)` answers 201 and the
   location.
 - An unknown id answers 404 and a taken unique value 422 by themselves. A business rule throws
   `new RefusedError('The user is already deactivated.')`, of `@orbel/framework/domain`: 409. A controller may throw
   `new Problem(403, '...')` for a refusal of HTTP.
-- A method that changes a resource gives `precondition(UserResponse)` to the service, which gives it to the table: a client
+- A route that changes a resource says `.precondition()`, or `.requirePrecondition()` to refuse a blind write with 428. Its method gives `precondition.on(UserResponse)` to the service, which gives it to the table: a client
   that read another version gets 412.
 - `.requireSession(sessions)` protects a route with `const sessions = app.sessions(Account)`, the schema of what a session holds,
-  and types `session.values` in the controller. `await sessions.start(values)` signs a client in and gives its `token`;
+  and types `session.values` in the controller. `await sessions.start(String(user.id), values)` signs a client in and gives its `token`;
   rotate it when its rights change, end it when it signs out. `SESSION_COOKIE=true` accepts the cookie of
   `sessions.cookie(session)` too.
 - `await app.uploads.store(body.photo, 'photos')` keeps a file that a client sent, in `storage/uploads`, and gives the path to
@@ -152,6 +167,7 @@ clear` empties it, sessions included.
 - A model is a Zod schema with its `id`, and `storage.table('users', User, { unique: ['email'] })` reads and writes its
   rows: every call is awaited. `table.change(id, rule)` reads, decides and writes in one step: use it whenever a change
   depends on what is stored. The rows live in the SQL database of `DATABASE_URL`, SQLite unless it says otherwise.
+- The model of a table may have a text `id`, `z.uuid()`, that the domain gives: the table numbers the others.
 - A new field needs a migration: `bunx orbel make migration add_age_to_users`, then `bunx orbel migrate`. Never change an
   applied migration.
 - Split a function by what it decides, never into one-call wrappers. Names say the role. A TSDoc comment on every

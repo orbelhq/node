@@ -29,17 +29,25 @@ configs=$(printf '%s\n' "$files" |
 vague=$(printf '%s\n' "$files" | grep -v '^\.ai/skills/orbel-data/' | grep -iE '(^|[/._-])(data|items?|temp|tmp|helpers?|managers?|utils?|foo|bar|baz)([/._-]|$)')
 [ -z "$vague" ] || refuse 'A file or folder has a vague name: say its role.' "$vague"
 
-layout=$(printf '%s\n' "$files" | grep -E '^src/.+/' | grep -vE '^src/[a-z][a-z0-9-]*/[a-z][a-z0-9-]*\.ts$')
-[ -z "$layout" ] || refuse 'A domain is a flat folder of src/, with a file per role and no folder inside.' "$layout"
+layers='domain|application|infrastructure|http'
+layout=$(printf '%s\n' "$files" | grep -E '^src/.+/' |
+	grep -vE "^src/[a-z][a-z0-9-]*/(($layers)/)?[a-z][a-z0-9-]*\.ts$")
+[ -z "$layout" ] || refuse "A domain is a folder of src/, with a file per role, or with the layers $layers." "$layout"
 
-misplaced=$(printf '%s\n' "$tests" | grep -vE '^tests/')
+# A domain in layers holds its module beside them, and no file of a flat one.
+for domain in $(printf '%s\n' "$files" | grep -oE "^src/[^/]+/($layers)/" | cut -d / -f 2 | sort -u); do
+	mixed=$(printf '%s\n' "$files" | grep -E "^src/$domain/[^/]+$" | grep -vxF "src/$domain/module.ts")
+	[ -z "$mixed" ] || refuse 'A domain is flat or in layers, not both: put these files in a layer.' "$mixed"
+done
+
+misplaced=$(printf '%s\n' "$tests" | grep -vE '^(examples/[a-z]+/)?tests/')
 [ -z "$misplaced" ] || refuse 'Every test is in tests/: feature/ calls the API, a file per domain.' "$misplaced"
 
-# Coverage only sees the files that a test loads: routes/api.ts loads the domains and the seeds, and the tests load it.
-for source in $(printf '%s\n' "$files" | grep -E '^(src|routes|database/seeds)/.*\.ts$'); do
+# Coverage only sees the files that a test loads: bootstrap/routes.ts loads the domains and the seeds.
+for source in $(printf '%s\n' "$files" | grep -E '^(src|bootstrap|database/seeds)/.*\.ts$'); do
 	name=$(basename "$source")
 	printf '%s\n' "$code" | xargs grep -qE "from '\.[^']*/$name'" 2>/dev/null ||
-		refuse 'Nothing imports this file: list it in routes/api.ts, import it in its domain, or remove it.' "$source"
+		refuse 'Nothing imports this file: list it in bootstrap/routes.ts, import it in its domain, or remove it.' "$source"
 done
 
 # The settings tests run only if these scripts stay as they are.

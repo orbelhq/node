@@ -34,6 +34,28 @@ jobs:
       - name: bun run check
         run: bun run check
 
+  # Only for the skeleton itself: a project made from it deletes this job with examples/.
+  examples:
+    name: Examples
+    if: github.repository == 'orbelhq/node'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Install the pinned tools
+        run: bun install --frozen-lockfile
+
+      # Each example is a project of its own: the skeleton with its files over it.
+      - name: Check the examples
+        run: sh scripts/examples.sh
+
   single-commit:
     name: Single commit
     if: github.event_name == 'pull_request'

@@ -33,7 +33,7 @@ The service calls `this.#table.change(id, deactivated)`: of two requests at once
 
 `DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
 `mysql://user:password@host:3306/name`. For PostgreSQL, run `bun add pg` and write `new App(config, [postgres])` in
-`routes/api.ts`, with `postgres` from `@orbel/framework/postgres`; for MySQL, `bun add mysql2` and `mysql` from
+`bootstrap/app.ts`, with `postgres` from `@orbel/framework/postgres`; for MySQL, `bun add mysql2` and `mysql` from
 `@orbel/framework/mysql`.
 
 ## Migrations
@@ -44,17 +44,18 @@ bunx orbel migrate                          # applies the new files, in order
 bunx orbel migrate status                   # applied or pending
 ```
 
-Write the SQL of your database, with an integer `id` that it gives itself, and a `UNIQUE` constraint for each unique
+Write the SQL of your database, with an integer `id` that it gives itself, or a text one
+that the domain gives (`id TEXT PRIMARY KEY`, and `id: z.uuid()` in the model), and a `UNIQUE` constraint for each unique
 field. An applied migration is never edited: add one.
 
 ## Queries
 
 A query that a table does not have is written with Kysely: `app.database.queries`, given to the service that needs it. Name
-its columns with `queries.withTables<{ products: { id: number; price: number } }>()`. Values go through its parameters,
+its columns with `queries.$extendTables<{ products: { id: number; price: number } }>()`. Values go through its parameters,
 never in the text of a query. Paginate every list; never query inside a loop: `findMany(ids)` reads many rows at once.
 
 ## Seeds
 
-`database/seeds/<domain>.ts` creates fake rows through the service, and `routes/api.ts` declares it with
-`app.seeds(seedUsers)`. `database/seeds/users.ts` is the example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
+`database/seeds/<domain>.ts` creates fake rows through the service, and `bootstrap/routes.ts` declares it with
+`app.seeds(seedUsers)`. `examples/flat/database/seeds/users.ts` is an example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
 `number(1, 100)`, `boolean()`, `date()` and `pick(['draft', 'published'])`. `bunx orbel db seed` runs them.

@@ -7,7 +7,7 @@ description: Add behaviour around the requests of an Orbel Node.js API (CORS, ra
 
 | Scope       | Where                                                                     |
 | ----------- | ------------------------------------------------------------------------- |
-| Every route | `app.use(...)` in `routes/api.ts`, the first one outermost                |
+| Every route | `.use(...)` in `bootstrap/app.ts`, the first one outermost                |
 | Some routes | `route.group('/admin').use(...).routes(...)`, in `src/<domain>/routes.ts` |
 | One route   | `.use(...)` on the route, in `src/<domain>/routes.ts`                     |
 
@@ -18,7 +18,8 @@ description: Add behaviour around the requests of an Orbel Node.js API (CORS, ra
 
 # Write one
 
-It is a function of the exchange and of what follows it, in a file of `routes/`, such as `routes/require-client.ts`. It
+It is a function of the exchange and of what follows it, in a file of `bootstrap/middleware/`, such as
+`bootstrap/middleware/require-client.ts`. It
 throws a `Problem` to refuse:
 
 ```ts
