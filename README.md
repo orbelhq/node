@@ -18,8 +18,6 @@ This is the starting point of a new API with [Orbel for Node.js](https://github.
 source framework for JSON APIs, organised by business domain. It starts empty, with its tests and a Docker setup:
 `orbel make resource` writes your first domain, and [`examples/`](examples) shows two.
 
-> **Warning:** Version 0.x is an alpha: its API may still change. It is not ready for production.
-
 ## Getting Started
 
 You need Node.js 26 or later, and nothing else: it runs the TypeScript of the API and its tests as they are.
@@ -169,7 +167,7 @@ and `GET /ready` answers `503` while its database is down, for a load balancer.
 
 ## Documentation
 
-The [guide](https://github.com/orbelhq/node-framework/blob/0.x/docs/guide.md) goes from an empty project to a server:
+The [guide](https://github.com/orbelhq/node-framework/blob/1.x/docs/guide.md) goes from an empty project to a server:
 TypeScript, the two forms of a domain, the database, concurrent writes, sessions and tests. The skills of
 [`.ai/skills/`](.ai/skills) explain each task.
 
