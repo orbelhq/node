@@ -133,13 +133,16 @@ A MySQL server without TLS on your computer also needs `?allowPublicKeyRetrieval
 docker compose up --build
 ```
 
-The container applies the migrations, then answers on http://localhost:8000 with the settings of `.env`, as a user without
+A first container applies the migrations, then the API answers on http://localhost:8000 with the settings of `.env`, as a user without
 rights, and keeps its data in a volume. Without `.env`, it runs in production mode.
 
 ## Before Going Online
 
 The routes of `src/users/routes.ts` are an example, open to anyone: protect those that change data with a session, or
-remove them. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how.
+remove them. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how. Keep `APP_DEBUG=false` on a server,
+and set `APP_HOSTS`. Each client may send 60 requests a minute, as `routes/api.ts` says. Behind a proxy, set
+`TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address. `GET /health` answers while the API runs,
+and `GET /ready` answers `503` while its database is down, for a load balancer.
 
 ## Documentation
 

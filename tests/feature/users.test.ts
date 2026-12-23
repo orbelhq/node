@@ -54,8 +54,8 @@ test('an invalid user is refused with every wrong field', async () => {
   });
 });
 
-test('an email is used once', async () => {
-  const response = await (await apiWithAda()).post('/v1/users', { ...sent, name: 'Other' });
+test('an email is used once, whatever its case', async () => {
+  const response = await (await apiWithAda()).post('/v1/users', { email: 'Ada@Example.com', name: 'Other' });
 
   expect(await response.json()).toMatchObject({
     status: 422,

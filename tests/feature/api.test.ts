@@ -5,8 +5,9 @@ import { api } from '../../routes/api.ts';
 
 test('the API is healthy', async () => {
   const calls = client(api(testConfig()));
+  const answers = await Promise.all(['/health', '/ready'].map(async (path) => (await calls.get(path)).json()));
 
-  expect(await (await calls.get('/health')).json()).toEqual({ data: { status: 'ok' } });
+  expect(answers).toEqual(Array(2).fill({ data: { status: 'ok' } }));
 });
 
 test('each client may send 60 requests a minute', async () => {
