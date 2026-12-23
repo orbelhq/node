@@ -4,7 +4,7 @@ The single source of rules for every agent and every human. `CLAUDE.md`, `.githu
 `.cursor/rules/project.mdc` only point here.
 
 This is the skeleton of the Orbel framework for Node.js: an API built with `@orbel/framework`, written in TypeScript,
-that only serves JSON. The framework itself never lives here. The module `users` shows how a domain is written: replace it with yours.
+that only serves JSON. The framework itself never lives here. The domain `users` shows how a domain is written: replace it with yours.
 
 ## Verify
 
@@ -19,12 +19,13 @@ cause, never as passed.
 | Verify                                                | `bun run check`                                             |
 | One step                                              | `bun run format`, `types`, `lint`, `guard`, `test`, `audit` |
 | Format                                                | `bunx prettier --write .`                                   |
-| Write a module, its routes and its tests              | `bunx orbel make resource Product name:string`              |
-| Write the modules of an OpenAPI document              | `bunx orbel make api openapi.json`                          |
+| Write a domain, its routes and its tests              | `bunx orbel make resource Product name:string`              |
+| Write the domains of an OpenAPI document              | `bunx orbel make api openapi.json`                          |
 | List the routes, with their input for a program       | `bunx orbel routes`, with `--json`                          |
 | Give the skills of `.ai/skills` to your AI agent      | `bunx orbel ai install`                                     |
 | Start or deprecate a version of the API               | `bunx orbel version new`, `bunx orbel version deprecate 1`  |
-| Serve the API, and start again at each change         | `bun run dev`                                               |
+| Apply the migrations                                  | `bunx orbel migrate`                                        |
+| Migrate, serve, and start again at each change        | `bun run dev`                                               |
 | Serve the API                                         | `bun run start`                                             |
 | Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                          |
 | Try the routes on a page (with `APP_DEBUG=true`)      | http://localhost:8000/docs                                  |
@@ -33,27 +34,24 @@ cause, never as passed.
 
 | Rule                                                                                                     | Limit     | Checked by                                     |
 | -------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------- |
-| Cyclomatic complexity of a function                                                                      | 3         | ESLint `complexity`                            |
-| Statements in a function                                                                                 | 8         | ESLint `max-statements`                        |
+| Cyclomatic complexity of a function                                                                      | 5         | ESLint `complexity`                            |
+| Statements in a function                                                                                 | 12        | ESLint `max-statements`                        |
 | Lines of a function                                                                                      | 20        | ESLint `max-lines-per-function`                |
-| Nesting of blocks (`if`, loops, `switch`, `try`) in a function                                           | 1         | ESLint `max-depth`                             |
-| Nesting with a function literal in a function (a closure counts as a block)                              | 1         | ESLint `no-restricted-syntax`                  |
-| Parameters of a constructor                                                                              | 2         | ESLint `no-restricted-syntax`                  |
+| Nesting of blocks (`if`, loops, `switch`, `try`) in a function                                           | 2         | ESLint `max-depth`                             |
+| Nesting with a function literal in a function (a closure counts as a block)                              | 2         | ESLint `no-restricted-syntax`                  |
 | Vague names: `data`, `item(s)`, `temp`, `tmp`, `helper(s)`, `manager(s)`, `util(s)`, `foo`, `bar`, `baz` | 0         | ESLint `no-restricted-syntax`, guard for files |
-| An import that crosses a façade or a layer (see Where code goes), or a dynamic `import()`                | 0         | ESLint, guard for the module layout            |
-| Parameters of any function                                                                               | 4         | ESLint `@typescript-eslint/max-params`         |
+| A role of a domain that a file may not use (see Where code goes), or a dynamic `import()`                | 0         | ESLint, guard for the flat folder              |
+| Parameters of a function or a constructor                                                                | 3         | ESLint `@typescript-eslint/max-params`         |
 | Lines of a file / characters of a line                                                                   | 300 / 120 | ESLint `max-lines`, `max-len`, Prettier        |
 | Covered lines and functions of every file a test loads                                                   | 100%      | `bun test` (`bunfig.toml`)                     |
 
 - The limits hold for tests too. An `else if` continues its `if` and does not nest. A test file is flat: a
-  `describe` around a `test` already nests two function literals, so name the cases instead; pass a named function
-  to `expect(...).toThrow()`.
+  `describe` around a `test` nests a function literal for nothing, so name the cases instead.
 - A vague word counts as a whole name or a word of one, wherever the name is declared: `userData`, `$data`,
   `RAW_DATA`, `#helper`, `progressBar`; not `database` nor `TEMPLATE`. Object keys and type members are not
   checked: they spell the wire contract (`data`, `meta`). Destructure under a name of role: `const { data: user }`.
-- The tests of the settings, in `tests/`, lint every TypeScript file with the same rules, keep every rule of the presets
-  an error, pin the limits above and the settings of `tsconfig.json`, `bunfig.toml`, `.prettierrc.json` and `package.json`, and
-  show each limit and each layer rule refusing code. Loosening one fails `bun test`.
+- ESLint has its rules from the framework: `project()` of `@orbel/framework/eslint` is the whole `eslint.config.ts`, and the
+  framework tests each of them. `tests/settings.test.ts` pins the settings of the other tools: loosening one fails `bun test`.
 
 ## Never
 
@@ -66,13 +64,12 @@ Blocking, refused by `bun run check`:
   an ignore file of a tool, a raised limit, a lower coverage, a changed script of `package.json`.
 - A test left out: `only`, `skip`, `todo`, `if`, `failing` and their forms, `xit`, `xtest`, `xdescribe`.
 - The `Bun` global or a `bun` import outside `bun:test`: the code runs on Node.js.
-- A test out of `tests/`, or a source file of `src/` without its test in `tests/unit/`, at the same path, importing it
-  (`src/users/domain/user.ts` → `tests/unit/users/domain/user.test.ts`): coverage only sees the files a test loads.
+- A test out of `tests/`, or a source file that nothing imports: coverage only sees the files a test loads.
 - A list of debt or of exceptions: the code starts within the limits and stays there.
 
 These cannot be checked by a tool; the reviewer refuses the pull request:
 
-- Change `scripts/guard.sh`, `tests/`, `.githooks/`, `.github/` or a setting of a tool without a reason the pull
+- Change `scripts/guard.sh`, `tests/settings.test.ts`, `.githooks/`, `.github/` or a setting of a tool without a reason the pull
   request states: CI runs the copy of the pull request, so these files are only as safe as their review.
 - Claim a file, symbol, API, CVE, metric or command you did not observe in the repository or a real tool output.
 - Weaken, delete or mock away a test so that it passes, or remove a security or quality requirement.
@@ -80,7 +77,7 @@ These cannot be checked by a tool; the reviewer refuses the pull request:
 - Keep dead code, an unreachable branch, an unused export or commented-out code.
 - Add a speculative abstraction, a factory, an empty layer, an interface with one implementation, or a feature that
   the task did not ask for.
-- Reach Bun, HTTP or a module by a road ESLint cannot see (`createRequire`, `globalThis['fetch']`), or nest blocks
+- Reach Bun, HTTP or a role by a road ESLint cannot see (`createRequire`, `globalThis['fetch']`), or nest blocks
   in code that runs at the top level of a module.
 
 ## Parity
@@ -97,35 +94,28 @@ says where each one keeps each concept.
 
 ## Where code goes
 
-`src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` is the only
-file of routes: it holds the middlewares, the seeds, and a list for each version, `const v1 = [usersRoutes]`. The endpoints
-of a module are in its interface layer. `database/seeds/` holds the fake rows of `orbel db seed`, a file per module.
+`src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `routes/api.ts` is the only file of routes: it
+holds the middlewares, the seeds, and a list for each version, `const v1 = [usersRoutes]`. `database/migrations/` holds the
+tables, one `.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
 
-Every test is in `tests/`. `tests/feature/` calls the API as a client does: a file per module, `users.test.ts`, one for the
-API itself, `api.test.ts`, one for the database, `database.test.ts`. `tests/unit/` has the folders of `src/` and tests each
-file alone. The tests of the settings of the tools are at the root of `tests/`.
+Each domain is a flat folder, `src/<domain>/`, with a file per role:
 
-Each domain is a module of `src/<module>/`: a façade and four layers, always there. Other code reaches it through its
-façade only.
+| File            | Holds                                                                                 | Never uses                        |
+| --------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
+| `routes.ts`     | Its endpoints: a function that gives their list                                       | The storage                       |
+| `controller.ts` | What answers each route: it reads the request, calls the service and gives the result | The storage, the routes           |
+| `params.ts`     | The Zod schemas of what a client sends                                                | HTTP, the storage, any other role |
+| `response.ts`   | The public JSON                                                                       | HTTP, the storage, the service    |
+| `service.ts`    | The use cases on its table, which every other domain goes through                     | HTTP, the response                |
+| `<model>.ts`    | The model: what is stored, and the rules that it keeps by itself                      | HTTP, any other role              |
 
-| Part           | Path                           | Holds                                                                                                                  |
-| -------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Façade         | `src/<module>/index.ts`        | What other modules and the routes may use, and nothing else                                                            |
-| Interface      | `src/<module>/interface/`      | The HTTP side: `controller.ts`; `response.ts`, the public JSON; `routes.ts`, its endpoints                             |
-| Application    | `src/<module>/application/`    | The use cases, `service.ts`, that every other module goes through; `params.ts`, the Zod schemas of what a client sends |
-| Domain         | `src/<module>/domain/`         | The model, `<model>.ts`                                                                                                |
-| Infrastructure | `src/<module>/infrastructure/` | The access to its table, `table.ts`                                                                                    |
+- Another domain is reached through its `service.ts` and its model, never through its table. A seed does the same.
+- A domain may add a file for a role of its own, such as the client of another API: `src/orders/payments.ts`. It holds no
+  folder. Nothing is written in advance: no empty file, second model, repository interface or event without a need.
+- Dependencies are explicit: a service receives what it uses in its constructor.
 
-- A module holds `index.ts` and its four layers, and nothing else (guard).
-- `interface/` calls `application/`, which calls `infrastructure/`; each may use `domain/`, which uses none. Outside
-  `interface/` and the façade, a module knows nothing of
-  HTTP: no `http`, `http2`, `https`, `net` or `tls` module (with or without `node:`), no `@orbel/framework`, no `fetch`,
-  `Headers`, `Request` or `Response`. It may use `zod`,
-  `@orbel/framework/store`, and `@orbel/framework/database` with `kysely` for a query that a table does not have.
-- A module is imported as `#<module>` (the `imports` map of `package.json` points it at the façade), never by a
-  relative path out of a module, the routes or the root of `src/`, and never past its façade (`#<module>/...`).
-- Dependencies are explicit: a service receives what it uses in its constructor, at most 2 parameters.
-- No second model, repository interface or event without a need: the layers separate the code, they do not multiply it.
+Every test is in `tests/`. `tests/feature/` calls the API as a client does, a file per domain, `users.test.ts`, with one for
+the API itself, `api.test.ts`. A rule with many cases has a test of its own, which calls the model or the service.
 
 ## Code
 
@@ -133,18 +123,23 @@ façade only.
   `erasableSyntaxOnly`, `verbatimModuleSyntax`), ESLint runs `typescript-eslint` `strictTypeChecked` and
   `stylisticTypeChecked`. No `any`, no non-null assertion, no enum, no parameter property: Node.js runs the code by
   stripping its types.
-- Imports are static, at the top of the file; relative imports name the file with its extension (`../service.ts`).
-- A route is a chain in `interface/routes.ts`, which ends with the method of a controller that answers it:
-  `router.get('/users/{id}').summary('Show a user').returns(UserResponse).handle(controller.show)`. The calls validate
-  the input, type the method and document the route: `summary`, `query`, `body` (a form when one of its fields is a
-  `z.file()`), `returns`, `requireSession`, `mcp`, `use`. Without `handle`, the route does not exist. `{id}` and
-  `{..._id}` are integers, any other parameter is a text.
+- Imports are static, at the top of the file; relative imports name the file with its extension (`./service.ts`).
+- A route is a value of the list of `routes.ts`, and ends with the method of the controller that answers it:
+  `route.get('/users/{id:int}').summary('Show a user').returns(UserResponse).handle(users.show)`. The calls validate the
+  input, type the method and document the route: `summary`, `query`, `body` (a form when one of its fields is a
+  `z.file()`), `returns`, `creates`, `requireSession`, `mcp`, `use`. `{id:int}` is an integer, `{key:uuid}` a UUID and
+  `{slug}` a text. `route.group('/admin').requireSession(sessions).routes((admin) => [admin.get('/users')...])` shares what
+  several routes have in common.
 - A method of a controller is an arrow function held by the class, which names what it reads:
-  `Context<UserPath, unknown, UpdateParams>`.
+  `Context<{ params: ById; body: UpdateParams }>`.
 - `returns` is the public JSON contract, never the model: only the fields it declares are sent. `pageOf(UserResponse)`
-  answers a page with its `meta`; without `returns` the route answers 204; `created(location(id), value)` answers 201.
-- An unknown id answers 404 and a taken unique value 422 by themselves; throw `new Problem(409, '...')` for another
-  error. A method that changes a resource first calls `checkPrecondition` with the resource it read.
+  answers a page with its `meta`; without it the route answers 204; `creates` with `created(value)` answers 201 and the
+  location.
+- An unknown id answers 404 and a taken unique value 422 by themselves. A business rule throws
+  `new RefusedError('The user is already deactivated.')`, of `@orbel/framework/domain`: 409. A controller may throw
+  `new Problem(403, '...')` for a refusal of HTTP.
+- A method that changes a resource gives `precondition(UserResponse)` to the service, which gives it to the table: a client
+  that read another version gets 412.
 - `.requireSession(sessions)` protects a route with `const sessions = app.sessions(Account)`, the schema of what a session holds,
   and types `session.values` in the controller. `await sessions.start(values)` signs a client in and gives its `token`;
   rotate it when its rights change, end it when it signs out. `SESSION_COOKIE=true` accepts the cookie of
@@ -153,13 +148,12 @@ façade only.
   save. Its name is random.
 - `await app.cache.remember('rates', 60, fetchRates)` keeps slow work for a time, in `storage/cache`; `bunx orbel cache
 clear` empties it, sessions included.
-- `mcp: true` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able
-  to do.
+- `.mcp()` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able to do.
 - A model is a Zod schema with its `id`, and `storage.table('users', User, { unique: ['email'] })` reads and writes its
-  rows: every call is awaited. The rows live in JSON files of `storage/data`, or in the database with
-  `STORAGE_DRIVER=database`: the code is the same, so never read these files or test the driver.
-- A new field needs a value in the older rows: `.default(...)` or `.optional()` in the model, and a migration for the
-  database (`bunx orbel make migration add_age_to_users`, then `bunx orbel migrate`). Never change an applied migration.
+  rows: every call is awaited. `table.change(id, rule)` reads, decides and writes in one step: use it whenever a change
+  depends on what is stored. The rows live in the SQL database of `DATABASE_URL`, SQLite unless it says otherwise.
+- A new field needs a migration: `bunx orbel make migration add_age_to_users`, then `bunx orbel migrate`. Never change an
+  applied migration.
 - Split a function by what it decides, never into one-call wrappers. Names say the role. A TSDoc comment on every
   exported name says what the code cannot.
 - Security: every value of a client is validated before the controller runs; SQL goes through Kysely or placeholders; a secret
@@ -175,7 +169,7 @@ Context Protocol.
 
 ## Before you hand back
 
-1. Reread your diff: over-engineering, dead code, useless comments, vague names, a layer crossed.
+1. Reread your diff: over-engineering, dead code, useless comments, vague names, a role that does the work of another.
 2. Check the parity (in the skeleton itself): a change of a folder, a concept or a behaviour matches the other
    skeletons and their table, or a named idiom explains the difference.
 3. Run `bun run check` and read its whole output.

@@ -6,21 +6,21 @@ description: Sign clients in and protect routes in an Orbel Node.js API (Bearer 
 # Sessions
 
 `app.sessions(Account)` keeps the sessions, whose values follow a schema: `z.object({ account_id: z.int() })`. The routes
-build it once and give it to the controller of the module `auth`:
+build it once and give it to the controller of the domain `auth`:
 
 ```ts
-/** Signs a client in: 201 with the token of its session. */
-readonly signIn = async ({ body }: Context<unknown, unknown, Credentials>): Promise<Reply<SignedIn>> => {
+/** Signs a client in, and gives the token of its session. */
+readonly signIn = async ({ body }: Context<{ body: Credentials }>): Promise<SignedIn> => {
   const account = await this.#auth.signIn(body);
   const { token } = await this.#sessions.start({ account_id: account.id });
 
-  return new Reply({ token }, { status: 201 });
+  return { token };
 };
 ```
 
 - Check the credentials against a stored hash, never a password in clear: `scrypt` and `timingSafeEqual` of `node:crypto`. A
   wrong email and a wrong password answer the same `401`, with the same message.
-- `.requireSession(sessions)` on a route of `src/<module>/interface/routes.ts` answers `401` without `Authorization: Bearer <token>`, and gives
+- `.requireSession(sessions)` on a route or a group of `src/<domain>/routes.ts` answers `401` without `Authorization: Bearer <token>`, and gives
   `session.values` to the controller. Sign out with `await sessions.end(session)`, and call `sessions.rotate(session)` when
   the rights of the account change.
 - A token is opaque: only its SHA-256 is stored, in the cache, for `SESSION_LIFETIME` seconds.

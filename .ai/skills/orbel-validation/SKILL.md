@@ -5,7 +5,7 @@ description: Validate the input of an Orbel Node.js endpoint with Zod. Use when 
 
 # Validate input
 
-The input is a Zod schema of `src/<module>/application/params.ts`, given to the route with `.query(...)` or `.body(...)`:
+The input is a Zod schema of `src/<domain>/params.ts`, given to the route with `.query(...)` or `.body(...)`:
 
 ```ts
 export const CreateParams = z.object({
@@ -37,12 +37,12 @@ framework: write no message in a schema.
 ```ts
 import type { Storage, Table, Uploads } from '@orbel/framework/store';
 
-export class PhotosService {
+export class PhotoService {
   readonly #table: Table<Photo>;
   readonly #uploads: Uploads;
 
   constructor(storage: Storage, uploads: Uploads) {
-    this.#table = photosTable(storage);
+    this.#table = storage.table('photos', Photo);
     this.#uploads = uploads;
   }
 
@@ -52,7 +52,7 @@ export class PhotosService {
 }
 ```
 
-- The routes give it `app.uploads`: `new PhotosService(app.storage, app.uploads)`.
+- The routes give it `app.uploads`: `new PhotoService(app.storage, app.uploads)`.
 - `store` gives the path to save, `uploads/photos/<random>.png`, in `storage/uploads` (`UPLOAD_PATH`). The name is random:
   never use the one of the client as a path.
 - The type of a JPEG, PNG, GIF, WebP or PDF is read from its content, so `mime` refuses a page sent as an image. Any other

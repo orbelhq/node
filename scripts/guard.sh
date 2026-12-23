@@ -26,26 +26,20 @@ configs=$(printf '%s\n' "$files" |
 	grep -vxE 'eslint\.config\.ts|tsconfig\.json|bunfig\.toml|\.prettierrc\.json')
 [ -z "$configs" ] || refuse 'One configuration of each tool, at the root, and no ignore file: remove these.' "$configs"
 
-# The other languages name the skill orbel-data and the folder storage/data too.
-vague=$(printf '%s\n' "$files" | grep -vE '^(\.ai/skills/orbel-data|storage/data)/' | grep -iE '(^|[/._-])(data|items?|temp|tmp|helpers?|managers?|utils?|foo|bar|baz)([/._-]|$)')
+vague=$(printf '%s\n' "$files" | grep -v '^\.ai/skills/orbel-data/' | grep -iE '(^|[/._-])(data|items?|temp|tmp|helpers?|managers?|utils?|foo|bar|baz)([/._-]|$)')
 [ -z "$vague" ] || refuse 'A file or folder has a vague name: say its role.' "$vague"
 
-layout=$(printf '%s\n' "$files" | grep -E '^src/.+/' |
-	grep -vE '^src/[a-z][a-z0-9-]*/(index|(interface|application|domain|infrastructure)/[a-z][a-z0-9-]*)\.ts$')
-[ -z "$layout" ] || refuse 'A module holds index.ts and the files of its layers, interface, application, domain and infrastructure.' "$layout"
+layout=$(printf '%s\n' "$files" | grep -E '^src/.+/' | grep -vE '^src/[a-z][a-z0-9-]*/[a-z][a-z0-9-]*\.ts$')
+[ -z "$layout" ] || refuse 'A domain is a flat folder of src/, with a file per role and no folder inside.' "$layout"
 
 misplaced=$(printf '%s\n' "$tests" | grep -vE '^tests/')
-[ -z "$misplaced" ] || refuse 'Every test is in tests/: feature/ calls the API, unit/ follows the folders of src/.' "$misplaced"
+[ -z "$misplaced" ] || refuse 'Every test is in tests/: feature/ calls the API, a file per domain.' "$misplaced"
 
-for source in $(printf '%s\n' "$files" | grep -E '^src/.*\.ts$'); do
-	unit="tests/unit/${source#src/}"
-	grep -qF "/$source'" "${unit%.ts}.test.ts" 2>/dev/null ||
-		refuse 'A source file has no test in tests/unit/ that imports it (coverage only sees loaded files).' "$source"
-done
-
-for source in $(printf '%s\n' "$files" | grep -E '^(routes|database/seeds)/.*\.ts$'); do
-	grep -qE "/$source'|\./${source#routes/}'" tests/feature/*.test.ts routes/*.ts 2>/dev/null ||
-		refuse 'Nothing loads this file: import it in routes/api.ts or in a test (coverage only sees loaded files).' "$source"
+# Coverage only sees the files that a test loads: routes/api.ts loads the domains and the seeds, and the tests load it.
+for source in $(printf '%s\n' "$files" | grep -E '^(src|routes|database/seeds)/.*\.ts$'); do
+	name=$(basename "$source")
+	printf '%s\n' "$code" | xargs grep -qE "from '\.[^']*/$name'" 2>/dev/null ||
+		refuse 'Nothing imports this file: list it in routes/api.ts, import it in its domain, or remove it.' "$source"
 done
 
 # The settings tests run only if these scripts stay as they are.

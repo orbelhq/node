@@ -4,15 +4,12 @@
   "private": true,
   "description": "An API built with Orbel for Node.js.",
   "type": "module",
-  "imports": {
-    "#*": "./src/*/index.ts"
-  },
   "engines": {
     "node": ">=26"
   },
   "packageManager": "bun@1.5.0",
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "dev": "bunx orbel migrate && node --watch --env-file-if-exists=.env src/main.ts",
     "start": "node --env-file-if-exists=.env src/main.ts",
     "check": "bun run format && bun run types && bun run lint && bun run guard && bun run test && bun run audit",
     "format": "prettier --check .",
@@ -24,7 +21,7 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@orbel/framework": "0.1.0-alpha.2",
+    "@orbel/framework": "0.1.0-alpha.3",
     "kysely": "0.29.10",
     "zod": "4.6.7"
   },

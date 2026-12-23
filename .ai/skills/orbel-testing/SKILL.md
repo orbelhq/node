@@ -5,14 +5,12 @@ description: Test an Orbel Node.js API. Use when adding or changing an endpoint,
 
 # Test
 
-Every test is in `tests/`: `tests/feature/<module>.test.ts` calls the routes of a module as a client does, and `tests/unit/`
-tests each file of `src/` alone, at the same path. The tests keep the limits of AGENTS.md: no
-`describe`, no block in a block, and a named function in `expect(call).toThrow()`.
+`tests/feature/<domain>.test.ts` calls the routes of a domain as a client does. The tests keep the limits of AGENTS.md.
 
 ```ts
 /** A client of an API of its own, where a product was created. */
 async function apiWithLamp(): Promise<Client> {
-  const calls = client(api(testConfig()));
+  const calls = await testClient(api);
 
   await calls.post('/v1/products', { name: 'Lamp', price: 35.5 });
 
@@ -27,11 +25,11 @@ test('a missing field is refused by name', async () => {
 });
 ```
 
-- `api` is that of `routes/api.ts`. `testConfig()` of `@orbel/framework/testing` gives each API its own empty storage, cache and uploads. `client(app)` calls it
-  without a server: `get`, `post`, `put`, `patch` and `delete` give a standard `Response`.
-- A service is tested without HTTP: `new ProductsService(new Storage(new JsonTables(testConfig().storagePath)))`, with both
-  classes from `@orbel/framework/store`.
-- Headers come last: `api.get('/v1/me', { Authorization: `Bearer ${token}` })`.
-- A file is sent in a `FormData`: `api.post('/v1/avatars', form)`. A service that keeps files takes
-  `new Uploads(testConfig().uploadPath)`, from `@orbel/framework/store`.
+- `api` is that of `routes/api.ts`. `testClient(api)` of `@orbel/framework/testing` gives each test an API of its own: a
+  database in memory, whose tables the migrations just created, an empty cache and empty uploads. It calls the API without a
+  server: `get`, `post`, `put`, `patch` and `delete` give a standard `Response`.
+- A setting comes second: `testClient(api, { debug: true })`.
+- A rule with many cases is tested on the model, without HTTP: `expect(() => deactivated(user)).toThrow(RefusedError)`.
+- Headers come last: `calls.get('/v1/me', { Authorization: `Bearer ${token}` })`.
+- A file is sent in a `FormData`: `calls.post('/v1/avatars', form)`.
 - Every line and function is covered. A test is never skipped, weakened or mocked to pass: fix the code.

@@ -1,16 +1,13 @@
-import { JsonTables, Seeder, Storage } from '@orbel/framework/store';
 import { testConfig } from '@orbel/framework/testing';
 import { expect, test } from 'bun:test';
 
-import { seedUsers } from '../../database/seeds/users.ts';
-import { UsersService } from '#users';
+import { api } from '../../routes/api.ts';
 
-test('the seed adds 20 users, once', async () => {
-  const seeder = new Seeder(new Storage(new JsonTables(testConfig().storagePath)));
+test('the seeds add 20 users, once', async () => {
+  const app = api(testConfig());
 
-  await seedUsers(seeder);
+  await app.database.migrate();
 
-  expect(seeder.counts).toEqual({ users: 20 });
-  expect((await new UsersService(seeder.storage).find(20)).email).toBe('user20@example.com');
-  await expect(seedUsers(seeder)).rejects.toThrow('The email field is already taken.');
+  expect(await app.seed()).toEqual({ users: 20 });
+  await expect(app.seed()).rejects.toThrow('The email field is already taken.');
 });
