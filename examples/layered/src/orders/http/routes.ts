@@ -15,15 +15,6 @@ export function ordersRoutes(useCases: OrderUseCases): RouteList {
   const orders = new OrderController(useCases);
 
   return [
-    ...additions(orders),
-    route.get('/orders/{id:uuid}').summary('Show an order').returns(OrderResponse).handle(orders.show),
-    ...changes(orders),
-  ];
-}
-
-/** What places an order: a request that its client sends again places no other one. */
-function additions(orders: OrderController): RouteList {
-  return [
     route
       .post('/orders')
       .summary('Place an order, once per Idempotency-Key')
@@ -37,12 +28,7 @@ function additions(orders: OrderController): RouteList {
       .creates(OrderResponse)
       .idempotent()
       .handle(orders.repeat),
-  ];
-}
-
-/** What closes an order, on the version that the client read. */
-function changes(orders: OrderController): RouteList {
-  return [
+    route.get('/orders/{id:uuid}').summary('Show an order').returns(OrderResponse).handle(orders.show),
     route
       .post('/orders/{id:uuid}/pay')
       .summary('Pay an order')
