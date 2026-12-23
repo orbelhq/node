@@ -1,5 +1,6 @@
 node_modules/
-coverage/
+# What npm run build writes
+dist/
 .env
 # What orbel ai install copies from .ai/skills
 .claude/skills/

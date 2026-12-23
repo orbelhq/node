@@ -1,5 +1,5 @@
 import { type ById, type Context, type Created, created, type Precondition } from '@orbel/framework';
-import type { Page, PageRequest } from '@orbel/framework/store';
+import type { Page, PageRequest } from '@orbel/framework/data';
 
 import type { CreateUserParams, ListUsersParams, UpdateUserParams } from './params.ts';
 import { UserResponse } from './response.ts';

@@ -7,17 +7,17 @@
   "engines": {
     "node": ">=26"
   },
-  "packageManager": "bun@1.5.0",
   "scripts": {
-    "dev": "bunx orbel migrate && node --watch --env-file-if-exists=.env src/main.ts",
+    "dev": "orbel migrate && node --watch --env-file-if-exists=.env src/main.ts",
+    "build": "tsc --noEmit false --outDir dist --rewriteRelativeImportExtensions",
     "start": "node --env-file-if-exists=.env src/main.ts",
-    "check": "bun run format && bun run types && bun run lint && bun run guard && bun run test && bun run audit",
+    "check": "node --run format && node --run types && node --run lint && node --run guard && node --run test && node --run audit",
     "format": "prettier --check .",
-    "types": "tsc --noEmit",
-    "lint": "bun --bun eslint --max-warnings 0 .",
+    "types": "tsc",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config --max-warnings 0 .",
     "guard": "sh scripts/guard.sh",
-    "test": "bun test",
-    "audit": "bun audit",
+    "test": "node --env-file=.env.test --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include=\"{src,bootstrap,database}/**/*.ts\" --test-coverage-lines=100 --test-coverage-functions=100 \"tests/**/*.test.ts\"",
+    "audit": "npm audit",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
@@ -27,7 +27,6 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "prettier": "3.10.3",

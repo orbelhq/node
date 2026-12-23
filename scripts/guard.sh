@@ -18,12 +18,12 @@ directives=$(printf '%s\n' "$code" | xargs grep -nE \
 	2>/dev/null)
 [ -z "$directives" ] || refuse 'A directive quiets a check: fix the cause instead.' "$directives"
 
-skips=$(printf '%s\n' "$tests" | xargs grep -nE '\.(only|skip|skipIf|todo|todoIf|if|failing)\(|\bx(it|test|describe)\b' 2>/dev/null)
-[ -z "$skips" ] || refuse 'Every test runs and passes: no only, skip, todo or failing.' "$skips"
+skips=$(printf '%s\n' "$tests" | xargs grep -nE '\.(only|skip|todo|expectFailure)\(' 2>/dev/null)
+[ -z "$skips" ] || refuse 'Every test runs and passes: no only, skip, todo or expectFailure.' "$skips"
 
 configs=$(printf '%s\n' "$files" |
-	grep -E '(^|/)(eslint\.config\.[a-z]+|\.eslint(rc.*|ignore)|\.oxlintrc.*|oxlint\.json|biome\.jsonc?|tsconfig.*\.json|bunfig\.toml|\.prettier(rc.*|ignore)|prettier\.config\.[a-z]+)$' |
-	grep -vxE 'eslint\.config\.ts|tsconfig\.json|bunfig\.toml|\.prettierrc\.json')
+	grep -E '(^|/)(eslint\.config\.[a-z]+|\.eslint(rc.*|ignore)|\.oxlintrc.*|oxlint\.json|biome\.jsonc?|tsconfig.*\.json|\.prettier(rc.*|ignore)|prettier\.config\.[a-z]+)$' |
+	grep -vxE 'eslint\.config\.ts|tsconfig\.json|\.prettierrc\.json')
 [ -z "$configs" ] || refuse 'One configuration of each tool, at the root, and no ignore file: remove these.' "$configs"
 
 vague=$(printf '%s\n' "$files" | grep -v '^\.ai/skills/orbel-data/' | grep -iE '(^|[/._-])(data|items?|temp|tmp|helpers?|managers?|utils?|foo|bar|baz)([/._-]|$)')
@@ -43,19 +43,27 @@ done
 misplaced=$(printf '%s\n' "$tests" | grep -vE '^(examples/[a-z]+/)?tests/')
 [ -z "$misplaced" ] || refuse 'Every test is in tests/: feature/ calls the API, a file per domain.' "$misplaced"
 
-# Coverage only sees the files that a test loads: bootstrap/routes.ts loads the domains and the seeds.
-for source in $(printf '%s\n' "$files" | grep -E '^(src|bootstrap|database/seeds)/.*\.ts$'); do
+# Coverage only sees the files that a test loads: bootstrap/routes.ts loads the domains and the seeds,
+# and tests/main.test.ts starts src/main.ts as a process.
+for source in $(printf '%s\n' "$files" | grep -E '^(src|bootstrap|database/seeds)/.*\.ts$' | grep -vx 'src/main.ts'); do
 	name=$(basename "$source")
-	printf '%s\n' "$code" | xargs grep -qE "from '\.[^']*/$name'" 2>/dev/null ||
+	folder=$(dirname "$source")
+	printf '%s\n' "$code" | xargs grep -qE "from '\.[^']*/$(basename "$folder")/$name'" 2>/dev/null ||
+		grep -qF "from './$name'" "$folder"/*.ts ||
 		refuse 'Nothing imports this file: list it in bootstrap/routes.ts, import it in its domain, or remove it.' "$source"
 done
 
 # The settings tests run only if these scripts stay as they are.
-for script in \
-	'"check": "bun run format && bun run types && bun run lint && bun run guard && bun run test && bun run audit",' \
-	'"format": "prettier --check .",' '"types": "tsc --noEmit",' '"lint": "bun --bun eslint --max-warnings 0 .",' \
-	'"guard": "sh scripts/guard.sh",' '"test": "bun test",' '"audit": "bun audit",'; do
-	grep -qF "$script" package.json || refuse 'A script of package.json was changed: it must stay as it is.' "$script"
-done
+while IFS= read -r script; do
+	grep -qF -- "$script" package.json || refuse 'A script of package.json was changed: it must stay as it is.' "$script"
+done <<'SCRIPTS'
+"check": "node --run format && node --run types && node --run lint && node --run guard && node --run test && node --run audit"
+"format": "prettier --check ."
+"types": "tsc"
+"lint": "eslint --flag unstable_native_nodejs_ts_config --max-warnings 0 ."
+"guard": "sh scripts/guard.sh"
+"test": "node --env-file=.env.test --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include=\"{src,bootstrap,database}/**/*.ts\" --test-coverage-lines=100 --test-coverage-functions=100 \"tests/**/*.test.ts\""
+"audit": "npm audit"
+SCRIPTS
 
 exit "$status"

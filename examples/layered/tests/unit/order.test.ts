@@ -1,5 +1,7 @@
-import { expect, test } from 'bun:test';
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
 
+import { OrderChanged } from '../../src/orders/domain/errors.ts';
 import { Order } from '../../src/orders/domain/order.ts';
 
 const order = Order.place('Ada', [
@@ -8,17 +10,25 @@ const order = Order.place('Ada', [
 ]);
 
 test('an order costs the sum of its lines', () => {
-  expect(order.total).toBe(19100);
+  assert.equal(order.total, 19100);
 });
 
 test('a rule gives the next version, and leaves the order as it was', () => {
-  expect([order.pay().state, order.state]).toMatchObject([
-    { status: 'paid', version: 2 },
-    { status: 'placed', version: 1 },
-  ]);
+  assert.partialDeepStrictEqual(
+    [order.pay().state, order.state],
+    [
+      { status: 'paid', version: 2 },
+      { status: 'placed', version: 1 },
+    ],
+  );
 });
 
 test('a closed order changes no more', () => {
-  expect(() => order.pay().cancel()).toThrow('The order is already paid.');
-  expect(() => order.cancel().pay()).toThrow('The order is already cancelled.');
+  assert.throws(() => order.pay().cancel(), /already paid/);
+  assert.throws(() => order.cancel().pay(), /already cancelled/);
+});
+
+test('an order that changed since it was read is left alone', () => {
+  assert.equal(order.pay(1).state.status, 'paid');
+  assert.throws(() => order.pay(2), OrderChanged);
 });

@@ -35,7 +35,7 @@ framework: write no message in a schema.
 10 MB. The controller receives a standard `File`, and the service keeps it:
 
 ```ts
-import type { Storage, Table, Uploads } from '@orbel/framework/store';
+import type { Storage, Table, Uploads } from '@orbel/framework/data';
 
 export class PhotoService {
   readonly #table: Table<Photo>;

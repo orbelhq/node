@@ -1,4 +1,4 @@
-import { OrderClosed } from './errors.ts';
+import { OrderChanged, OrderClosed } from './errors.ts';
 
 /** What a customer orders of one product. The price of a unit is in cents. */
 export interface OrderLine {
@@ -34,17 +34,26 @@ export class Order {
     return this.state.lines.reduce((sum, { quantity, unit_price: price }) => sum + quantity * price, 0);
   }
 
-  /** An order is paid once, and never after it was cancelled. */
-  pay(): Order {
-    return this.#close('paid');
+  /** A new order of the same lines, for the same customer. */
+  repeat(): Order {
+    return Order.place(this.state.customer, this.state.lines);
   }
 
-  /** An order is cancelled until it is paid. */
-  cancel(): Order {
-    return this.#close('cancelled');
+  /** An order is paid once, and never after it was cancelled. `expected` is the version that the client read. */
+  pay(expected?: number): Order {
+    return this.#close('paid', expected);
   }
 
-  #close(status: 'paid' | 'cancelled'): Order {
+  /** An order is cancelled until it is paid. `expected` is the version that the client read. */
+  cancel(expected?: number): Order {
+    return this.#close('cancelled', expected);
+  }
+
+  #close(status: 'paid' | 'cancelled', expected = this.state.version): Order {
+    if (this.state.version !== expected) {
+      throw new OrderChanged();
+    }
+
     if (this.state.status !== 'placed') {
       throw new OrderClosed(this.state.status);
     }

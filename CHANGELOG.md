@@ -20,20 +20,23 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - A domain in a flat folder, `src/<domain>/`, with a file per role: `routes.ts`, `controller.ts`, `params.ts`,
   `response.ts`, `service.ts` and the model.
 - `tests/feature/`, which calls the API as a client does, a file per domain.
-- `bun run dev` and `bun run start`, which run the API on Node.js.
-- The users in SQLite, or in PostgreSQL or MySQL by `DATABASE_URL`: `bun run dev` and the container apply the migrations
+- `npm run dev` and `npm run start`, which run the API on Node.js, and `npm run build`, which writes it in JavaScript.
+- The users in SQLite, or in PostgreSQL or MySQL by `DATABASE_URL`: `npm run dev` and the container apply the migrations
   first.
-- `bunx orbel db seed`, which adds 20 fake users from the seed of the example.
-- `.ai/skills`, what an AI agent reads for each kind of work, with `bunx orbel ai install`, and `.mcp.json`, which starts
+- `npx orbel db seed`, which adds 20 fake users from the seed of the example.
+- `.ai/skills`, what an AI agent reads for each kind of work, with `npx orbel ai install`, and `.mcp.json`, which starts
   `orbel mcp`.
 - `.env.example`, and `.env.test` for the tests.
 - `UPLOAD_PATH`, the folder of the files that the clients send, `storage/uploads` by default.
 - The cache and the sessions in files of `storage/cache`, set by `CACHE_PATH`, `SESSION_LIFETIME` and `SESSION_COOKIE`.
 - The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` are one user.
 - `docker compose up`, which applies the migrations, then runs the API in a container, with its database, its cache and its sessions in a volume.
-- `bunx orbel`, the command of the project: `routes`, `openapi`, `check`, `serve`, `up`, `version new` and more.
-- `bunx orbel make resource`, which writes a domain, its migration and its tests, and `bunx orbel make api openapi.json`, which
+- `npx orbel`, the command of the project: `routes`, `openapi`, `check`, `serve`, `up`, `version new` and more.
+- `npx orbel make resource`, which writes a domain, its migration and its tests, and `npx orbel make api openapi.json`, which
   does it for each resource of an OpenAPI document.
 - The core `@orbel/framework` `0.1.0-alpha.5`, from npm: with sessions, the page `/docs` that sends requests, gzip, a cache,
   files in a form and routes as tools for AI agents.
-- The rules of the project (`AGENTS.md`) and the checks that enforce them: `bun run check`, git hooks and CI.
+- Node.js 26 alone: it runs the TypeScript, the tests (`node:test`, with their coverage) and the checks, without Bun.
+- `POST /v1/orders/{id}/repeat` in `examples/layered`, whose `Location` is that of the new order, and `412` from the domain itself
+  when an order changed since the client read it.
+- The rules of the project (`AGENTS.md`) and the checks that enforce them: `npm run check`, git hooks and CI.

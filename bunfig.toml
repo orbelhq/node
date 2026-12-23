@@ -1,6 +1,0 @@
-# Every line and every function that a test loads runs (AGENTS.md, Code).
-[test]
-root = "tests"
-coverage = true
-coverageThreshold = 1
-coverageSkipTestFiles = true

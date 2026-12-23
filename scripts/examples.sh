@@ -4,7 +4,7 @@
 set -eu
 
 root=$(pwd)
-[ -d node_modules ] || { echo 'Run bun install first.' && exit 1; }
+[ -d node_modules ] || { echo 'Run npm install first.' && exit 1; }
 
 for example in examples/*/; do
 	project=$(mktemp -d)
@@ -12,6 +12,6 @@ for example in examples/*/; do
 	git ls-files --cached --others --exclude-standard | grep -v '^examples/' | tar -cf - -T - | tar -xf - -C "$project"
 	cp -R "$example." "$project"
 	ln -s "$root/node_modules" "$project/node_modules"
-	(cd "$project" && git init --quiet && bun run check)
+	(cd "$project" && git init --quiet && node --run check)
 	rm -rf "$project"
 done

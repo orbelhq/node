@@ -8,30 +8,30 @@ that only serves JSON. The framework itself never lives here. The project starts
 
 ## Verify
 
-A task is finished only when `bun run check` passes. It runs, in order: Prettier, `tsc --noEmit`, ESLint,
-`scripts/guard.sh`, `bun test` with coverage and `bun audit`. CI runs the same command. `bun install` installs the
-git hooks: the fast checks before each commit, `bun run check` before each push. Bun is the toolchain (pinned in
-`packageManager`); the code runs on Node.js (`engines`). A step you could not run is reported as not run, with its
+A task is finished only when `npm run check` passes. It runs, in order: Prettier, `tsc`, ESLint,
+`scripts/guard.sh`, the tests of `node --test` with coverage and `npm audit`. CI runs the same command. `npm install` installs the
+git hooks: the fast checks before each commit, `npm run check` before each push. Node.js (`engines`) runs the TypeScript, the tests and the tools: there is no other runtime. A step you could not run is reported as not run, with its
 cause, never as passed.
 
 | Task                                                  | Command                                                     |
 | ----------------------------------------------------- | ----------------------------------------------------------- |
-| Verify                                                | `bun run check`                                             |
-| One step                                              | `bun run format`, `types`, `lint`, `guard`, `test`, `audit` |
-| Format                                                | `bunx prettier --write .`                                   |
-| Write a domain, its routes and its tests              | `bunx orbel make resource Product name:string`              |
-| Write the domains of an OpenAPI document              | `bunx orbel make api openapi.json`                          |
-| List the routes, with their input for a program       | `bunx orbel routes`, with `--json`                          |
-| Give the skills of `.ai/skills` to your AI agent      | `bunx orbel ai install`                                     |
-| Start or deprecate a version of the API               | `bunx orbel version new`, `bunx orbel version deprecate 1`  |
-| Apply the migrations                                  | `bunx orbel migrate`                                        |
+| Verify                                                | `npm run check`                                             |
+| One step                                              | `npm run format`, `types`, `lint`, `guard`, `test`, `audit` |
+| Format                                                | `npx prettier --write .`                                    |
+| Write a domain, its routes and its tests              | `npx orbel make resource Product name:string`               |
+| Write the domains of an OpenAPI document              | `npx orbel make api openapi.json`                           |
+| List the routes, with their input for a program       | `npx orbel routes`, with `--json`                           |
+| Give the skills of `.ai/skills` to your AI agent      | `npx orbel ai install`                                      |
+| Start or deprecate a version of the API               | `npx orbel version new`, `npx orbel version deprecate 1`    |
+| Apply the migrations                                  | `npx orbel migrate`                                         |
 | Check the examples as projects                        | `sh scripts/examples.sh`                                    |
-| Migrate, serve, and start again at each change        | `bun run dev`                                               |
-| Serve the API                                         | `bun run start`                                             |
+| Migrate, serve, and start again at each change        | `npm run dev`                                               |
+| Write the JavaScript of the API in `dist/`            | `npm run build`                                             |
+| Serve the API                                         | `npm run start`                                             |
 | Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                          |
 | Try the routes on a page (with `APP_DEBUG=true`)      | http://localhost:8000/docs                                  |
 
-## Limits (blocking: `bun run check`)
+## Limits (blocking: `npm run check`)
 
 | Rule                                                                                                     | Limit     | Checked by                                     |
 | -------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------- |
@@ -44,7 +44,7 @@ cause, never as passed.
 | A role of a domain that a file may not use (see Where code goes), or a dynamic `import()`                | 0         | ESLint, guard for the folders                  |
 | Parameters of a function or a constructor                                                                | 3         | ESLint `@typescript-eslint/max-params`         |
 | Lines of a file / characters of a line                                                                   | 300 / 120 | ESLint `max-lines`, `max-len`, Prettier        |
-| Covered lines and functions of every file a test loads                                                   | 100%      | `bun test` (`bunfig.toml`)                     |
+| Covered lines and functions of every file a test loads                                                   | 100%      | `npm test`, by the options of `node --test`    |
 
 - The limits hold for tests too. An `else if` continues its `if` and does not nest. A test file is flat: a
   `describe` around a `test` nests a function literal for nothing, so name the cases instead.
@@ -52,19 +52,19 @@ cause, never as passed.
   `RAW_DATA`, `#helper`, `progressBar`; not `database` nor `TEMPLATE`. Object keys and type members are not
   checked: they spell the wire contract (`data`, `meta`). Destructure under a name of role: `const { data: user }`.
 - ESLint has its rules from the framework: `project()` of `@orbel/framework/eslint` is the whole `eslint.config.ts`, beside the examples, which `scripts/examples.sh` checks, and the
-  framework tests each of them. `tests/settings.test.ts` pins the settings of the other tools: loosening one fails `bun test`.
+  framework tests each of them. `tests/settings.test.ts` pins the settings of the other tools: loosening one fails `npm test`.
 
 ## Never
 
-Blocking, refused by `bun run check`:
+Blocking, refused by `npm run check`:
 
 - A directive that quiets a check: `eslint-disable`, `/* eslint */`, `oxlint-disable`, `biome-ignore`,
   `prettier-ignore`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, a coverage ignore. No justification makes one
   acceptable: fix the cause.
 - A rule turned off or down to a warning, an override for some files, an ignored file, a second configuration or
   an ignore file of a tool, a raised limit, a lower coverage, a changed script of `package.json`.
-- A test left out: `only`, `skip`, `todo`, `if`, `failing` and their forms, `xit`, `xtest`, `xdescribe`.
-- The `Bun` global or a `bun` import outside `bun:test`: the code runs on Node.js.
+- A test left out: `only`, `skip`, `todo` or `expectFailure`, as a call or as an option of `node:test`.
+- The `Bun` global or a `bun` import: the code and its tests run on Node.js.
 - A test out of `tests/`, or a source file that nothing imports: coverage only sees the files a test loads.
 - A list of debt or of exceptions: the code starts within the limits and stays there.
 
@@ -78,7 +78,7 @@ These cannot be checked by a tool; the reviewer refuses the pull request:
 - Keep dead code, an unreachable branch, an unused export or commented-out code.
 - Add a speculative abstraction, a factory, an empty layer, an interface with one implementation, or a feature that
   the task did not ask for.
-- Reach Bun, HTTP or a role by a road ESLint cannot see (`createRequire`, `globalThis['fetch']`), or nest blocks
+- Reach HTTP or a role by a road ESLint cannot see (`createRequire`, `globalThis['fetch']`), or nest blocks
   in code that runs at the top level of a module.
 
 ## Parity
@@ -163,14 +163,14 @@ the API itself, `api.test.ts`. `tests/unit/` tests the rules of a model without 
   `sessions.cookie(session)` too.
 - `await app.uploads.store(body.photo, 'photos')` keeps a file that a client sent, in `storage/uploads`, and gives the path to
   save. Its name is random.
-- `await app.cache.remember('rates', 60, fetchRates)` keeps slow work for a time, in `storage/cache`; `bunx orbel cache
-clear` empties it, sessions included, and `bunx orbel cache prune` deletes what expired, idempotency keys included.
+- `await app.cache.remember('rates', 60, fetchRates)` keeps slow work for a time, in `storage/cache`; `npx orbel cache
+clear` empties it, sessions included, and `npx orbel cache prune` deletes what expired, idempotency keys included.
 - `.mcp()` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able to do.
 - A model is a Zod schema with its `id`, and `storage.table('users', User, { unique: ['email'] })` reads and writes its
   rows: every call is awaited. `table.change(id, rule)` reads, decides and writes in one step: use it whenever a change
   depends on what is stored. The rows live in the SQL database of `DATABASE_URL`, SQLite unless it says otherwise.
 - The model of a table may have a text `id`, `z.uuid()`, that the domain gives: the table numbers the others.
-- A new field needs a migration: `bunx orbel make migration add_age_to_users`, then `bunx orbel migrate`. Never change an
+- A new field needs a migration: `npx orbel make migration add_age_to_users`, then `npx orbel migrate`. Never change an
   applied migration.
 - Split a function by what it decides, never into one-call wrappers. Names say the role. A TSDoc comment on every
   exported name says what the code cannot.
@@ -209,6 +209,6 @@ Context Protocol.
 1. Reread your diff: over-engineering, dead code, useless comments, vague names, a role that does the work of another.
 2. Check the parity (in the skeleton itself): a change of a folder, a concept or a behaviour matches the other
    skeletons and their table, or a named idiom explains the difference.
-3. Run `bun run check` and read its whole output.
+3. Run `npm run check` and read its whole output.
 4. Fix each failure at its cause, without disabling a rule or changing a test to pass.
 5. Report facts: what you verified, what failed, and what you could not run, with the reason.
