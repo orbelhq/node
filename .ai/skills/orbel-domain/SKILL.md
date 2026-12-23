@@ -43,7 +43,7 @@ rule to its `params.ts`.
 
 When the rules of a domain weigh more than its storage, write it in layers: AGENTS.md says what each one holds, and
 `examples/layered/` shows the orders. In a project without the examples, they are at
-https://github.com/orbelhq/node/tree/0.x/examples/layered.
+https://github.com/orbelhq/node/tree/1.x/examples/layered.
 
 1. `domain/`: the entity and its rules, its errors, and the port of its storage, an interface. No import but its own files.
 2. `application/`: a class for each use case, `PlaceOrder`, that receives the port.

@@ -2,7 +2,7 @@
 
 Thank you for helping. This repository is the starting point of an Orbel project: every file is an example to copy, and
 it holds no framework code. The rules and the review process are those of the core: read
-[its contributing guide](https://github.com/orbelhq/node-framework/blob/0.x/CONTRIBUTING.md).
+[its contributing guide](https://github.com/orbelhq/node-framework/blob/1.x/CONTRIBUTING.md).
 
 ## Your first contribution
 
@@ -12,13 +12,13 @@ You need no access to the organization: work on your own fork.
 # 1. Fork orbelhq/node on GitHub, then:
 git clone https://github.com/<you>/node.git && cd node
 git remote add upstream https://github.com/orbelhq/node.git
-git switch -c fix/users-example upstream/0.x   # one branch per change, from the default branch
+git switch -c fix/users-example upstream/1.x   # one branch per change, from the default branch
 
 # 2. Install the packages and the git hooks, work, then check
 npm install
 npm run check
 
-# 3. One commit, then open the pull request against 0.x
+# 3. One commit, then open the pull request against 1.x
 git commit -m "fix(users): answer 404 for a deleted user"
 git push -u origin fix/users-example
 ```

@@ -3,7 +3,7 @@ updates:
   # The workflows pin each action to a commit SHA; Dependabot moves the pins forward.
   - package-ecosystem: github-actions
     directory: /
-    target-branch: 0.x
+    target-branch: 1.x
     schedule:
       interval: weekly
     groups:
@@ -15,7 +15,7 @@ updates:
   # The development tools of package.json and package-lock.json.
   - package-ecosystem: npm
     directory: /
-    target-branch: 0.x
+    target-branch: 1.x
     schedule:
       interval: weekly
     groups:
@@ -28,7 +28,7 @@ updates:
   # The images of the Dockerfile, pinned by digest.
   - package-ecosystem: docker
     directory: /
-    target-branch: 0.x
+    target-branch: 1.x
     schedule:
       interval: weekly
     commit-message:
