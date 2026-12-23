@@ -34,7 +34,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `npx orbel`, the command of the project: `routes`, `openapi`, `check`, `serve`, `up`, `version new` and more.
 - `npx orbel make resource`, which writes a domain, its migration and its tests, and `npx orbel make api openapi.json`, which
   does it for each resource of an OpenAPI document.
-- The core `@orbel/framework` `0.1.0-alpha.5`, from npm: with sessions, the page `/docs` that sends requests, gzip, a cache,
+- The core `@orbel/framework` `0.1.0-alpha.6`, from npm: with sessions, the page `/docs` that sends requests, gzip, a cache,
   files in a form and routes as tools for AI agents.
 - Node.js 26 alone: it runs the TypeScript, the tests (`node:test`, with their coverage) and the checks, without Bun.
 - `POST /v1/orders/{id}/repeat` in `examples/layered`, whose `Location` is that of the new order, and `412` from the domain itself
