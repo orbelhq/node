@@ -1,6 +1,7 @@
-import type { Storage, Table } from '@orbel/framework/data';
+import { MissingRowError, type Storage, type Table } from '@orbel/framework/data';
 import { z } from 'zod';
 
+import { OrderNotFound } from '../domain/errors.ts';
 import { Order } from '../domain/order.ts';
 import type { Orders } from '../domain/orders.ts';
 
@@ -15,6 +16,11 @@ const StoredOrder = z.object({
 
 type StoredOrder = z.infer<typeof StoredOrder>;
 
+/** Gives the error of the domain, which does not know the table, for an id that no row has. */
+function refuse(error: unknown): never {
+  throw error instanceof MissingRowError ? new OrderNotFound({ cause: error }) : error;
+}
+
 /** The orders in the SQL database of the API. */
 export class SqlOrders implements Orders {
   readonly #table: Table<StoredOrder>;
@@ -23,9 +29,8 @@ export class SqlOrders implements Orders {
     this.#table = storage.table('orders', StoredOrder);
   }
 
-  /** An unknown id is a `MissingRowError` of the table, which the API answers with 404. */
   async find(id: string): Promise<Order> {
-    return new Order(await this.#table.find(id));
+    return new Order(await this.#table.find(id).catch(refuse));
   }
 
   async add({ state }: Order): Promise<void> {
@@ -33,12 +38,12 @@ export class SqlOrders implements Orders {
   }
 
   async change(id: string, rule: (order: Order) => Order): Promise<Order> {
-    const stored = await this.#table.change(id, (row) => {
+    const change = (row: StoredOrder): Pick<StoredOrder, 'status' | 'version'> => {
       const { status, version } = rule(new Order(row)).state;
 
       return { status, version };
-    });
+    };
 
-    return new Order(stored);
+    return new Order(await this.#table.change(id, change).catch(refuse));
   }
 }

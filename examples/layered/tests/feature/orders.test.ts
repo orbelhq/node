@@ -80,3 +80,13 @@ test('a change names the version that it read, and an order that exists', async 
 
   assert.deepEqual([blind.status, missing.status, (await calls.get(unknown)).status], [428, 404, 404]);
 });
+
+test('an order that does not exist is a 404 in the words of the domain, read or changed', async () => {
+  const calls = await testClient(api);
+  const path = '/v1/orders/0195f3a0-0000-7000-8000-000000000001';
+  const answers = [await calls.get(path), await calls.post(`${path}/pay`, undefined, { 'If-Match': '"1"' })];
+
+  for (const answer of answers) {
+    assert.partialDeepStrictEqual(await answer.json(), { status: 404, detail: 'No order has this id.' });
+  }
+});

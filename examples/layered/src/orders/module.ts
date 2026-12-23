@@ -5,7 +5,7 @@ import { PayOrder } from './application/pay-order.ts';
 import { PlaceOrder } from './application/place-order.ts';
 import { RepeatOrder } from './application/repeat-order.ts';
 import { ShowOrder } from './application/show-order.ts';
-import { OrderChanged, OrderClosed } from './domain/errors.ts';
+import { OrderChanged, OrderClosed, OrderNotFound } from './domain/errors.ts';
 import { ordersRoutes } from './http/routes.ts';
 import { SqlOrders } from './infrastructure/sql-orders.ts';
 
@@ -13,7 +13,7 @@ import { SqlOrders } from './infrastructure/sql-orders.ts';
 export function ordersModule(app: App): RouteList {
   const orders = new SqlOrders(app.storage);
 
-  app.problems([OrderClosed, { status: 409, title: 'The order is closed' }], [OrderChanged, 412]);
+  app.problems([OrderNotFound, 404], [OrderClosed, { status: 409, title: 'The order is closed' }], [OrderChanged, 412]);
 
   return ordersRoutes({
     place: new PlaceOrder(orders),
