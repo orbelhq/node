@@ -155,6 +155,8 @@ the API itself, `api.test.ts`. `tests/unit/` tests the rules of a model without 
   `new Problem(403, '...')` for a refusal of HTTP.
 - A route that changes a resource says `.precondition()`, or `.requirePrecondition()` to refuse a blind write with 428. Its method gives `precondition.on(UserResponse)` to the service, which gives it to the table: a client
   that read another version gets 412.
+- `.idempotent()`, experimental, runs a `POST` or a `PATCH` once per `Idempotency-Key`: use it where a request sent twice would
+  cost, such as an order. It needs the migration of `idempotency_keys`: skill `orbel-endpoint`.
 - `.requireSession(sessions)` protects a route with `const sessions = app.sessions(Account)`, the schema of what a session holds,
   and types `session.values` in the controller. `await sessions.start(String(user.id), values)` signs a client in and gives its `token`;
   rotate it when its rights change, end it when it signs out. `SESSION_COOKIE=true` accepts the cookie of
@@ -162,7 +164,7 @@ the API itself, `api.test.ts`. `tests/unit/` tests the rules of a model without 
 - `await app.uploads.store(body.photo, 'photos')` keeps a file that a client sent, in `storage/uploads`, and gives the path to
   save. Its name is random.
 - `await app.cache.remember('rates', 60, fetchRates)` keeps slow work for a time, in `storage/cache`; `bunx orbel cache
-clear` empties it, sessions included.
+clear` empties it, sessions included, and `bunx orbel cache prune` deletes what expired, idempotency keys included.
 - `.mcp()` lets an AI agent call the route through `POST /mcp`: expose only what an agent should be able to do.
 - A model is a Zod schema with its `id`, and `storage.table('users', User, { unique: ['email'] })` reads and writes its
   rows: every call is awaited. `table.change(id, rule)` reads, decides and writes in one step: use it whenever a change
