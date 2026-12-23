@@ -1,3 +1,12 @@
+/** No order has the id. */
+export class OrderNotFound extends Error {
+  override readonly name = 'OrderNotFound';
+
+  constructor(options?: ErrorOptions) {
+    super('No order has this id.', options);
+  }
+}
+
 /** The order was paid or cancelled: it changes no more. */
 export class OrderClosed extends Error {
   override readonly name = 'OrderClosed';

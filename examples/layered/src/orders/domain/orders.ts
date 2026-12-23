@@ -2,7 +2,7 @@ import type { Order } from './order.ts';
 
 /** Where the orders are kept: a port, that `infrastructure/` implements. */
 export interface Orders {
-  /** The order of the id. Throws when there is none. */
+  /** The order of the id. Throws an `OrderNotFound` when there is none. */
   readonly find: (id: string) => Promise<Order>;
   readonly add: (order: Order) => Promise<void>;
   /**

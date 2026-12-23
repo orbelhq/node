@@ -38,5 +38,6 @@ and the project uses [Semantic Versioning](https://semver.org/).
   files in a form and routes as tools for AI agents.
 - Node.js 26 alone: it runs the TypeScript, the tests (`node:test`, with their coverage) and the checks, without Bun.
 - `POST /v1/orders/{id}/repeat` in `examples/layered`, whose `Location` is that of the new order, and `412` from the domain itself
-  when an order changed since the client read it.
+  when an order changed since the client read it, and `404` from its own `OrderNotFound`: the port `Orders` names the error
+  that any adapter throws.
 - The rules of the project (`AGENTS.md`) and the checks that enforce them: `npm run check`, git hooks and CI.
