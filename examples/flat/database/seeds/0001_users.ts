@@ -3,7 +3,7 @@ import type { Seeder } from '@orbel/framework/data';
 import { UserService } from '../../src/users/service.ts';
 
 /** Adds 20 fake users, for `npx orbel db seed`. */
-export async function seedUsers(seeder: Seeder): Promise<void> {
+export default async function seedUsers(seeder: Seeder): Promise<void> {
   const users = new UserService(seeder.storage);
 
   await seeder.add('users', 20, (fake, number) =>

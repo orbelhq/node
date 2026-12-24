@@ -45,7 +45,7 @@ http://localhost:8000/docs shows every route in a browser, with a form that send
 
 | Path                   | What it holds                                                        |
 | ---------------------- | -------------------------------------------------------------------- |
-| `bootstrap/app.ts`     | What every domain shares: middlewares, limit of each client, seeds   |
+| `bootstrap/app.ts`     | What every domain shares: middlewares, limit of each client          |
 | `bootstrap/routes.ts`  | The domains of each version, a line each                             |
 | `src/<domain>/`        | A domain. `src/` holds nothing else, but the two files that start it |
 | ↳ `routes.ts`          | Its endpoints                                                        |
@@ -55,7 +55,7 @@ http://localhost:8000/docs shows every route in a browser, with a form that send
 | ↳ `service.ts`         | The use cases                                                        |
 | ↳ `<model>.ts`         | The model, with its rules                                            |
 | `database/migrations/` | The tables of the database, one `.sql` file per change               |
-| `database/seeds/`      | The fake rows of `orbel db seed`, a file per domain                  |
+| `database/seeds/`      | The fake rows of `orbel db seed`, numbered: `0001_users.ts`          |
 | `tests/`               | `feature/` calls the API as a client does, `unit/` tests the rules   |
 | `src/main.ts`          | The process: reads the environment, serves until SIGTERM             |
 | `src/orbel.ts`         | The command `orbel` of the project                                   |
@@ -92,21 +92,23 @@ the domains that exist alone, and says what it could not write, and why.
 
 ## Commands
 
-| Command                                             | What it does                                                        |
-| --------------------------------------------------- | ------------------------------------------------------------------- |
-| `npx orbel list`                                    | List the commands                                                   |
-| `npx orbel routes`                                  | List the routes of every version                                    |
-| `npx orbel openapi --output=openapi.json`           | Write the OpenAPI 3.1 document                                      |
-| `npx orbel check`                                   | Run every check, as `npm run check` does                            |
-| `npx orbel serve`                                   | Serve the API                                                       |
-| `npx orbel migrate`                                 | Apply the migrations of `database/migrations`                       |
-| `npx orbel db seed`                                 | Fill the tables with fake rows                                      |
-| `npx orbel make migration create_products`          | Write the next migration                                            |
-| `npx orbel mcp`                                     | Give the routes, the OpenAPI document and the checks to an AI agent |
-| `npx orbel ai install`                              | Copy the skills of `.ai/skills` where the AI agents read them       |
-| `npx orbel up`                                      | Start the API with Docker                                           |
-| `npx orbel version new`                             | Start the next version of the API from the last one                 |
-| `npx orbel version deprecate --sunset=2027-07-01 1` | Announce the end of a version to its clients                        |
+| Command                                             | What it does                                                                             |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npx orbel list`                                    | List the commands                                                                        |
+| `npx orbel routes`                                  | List the routes of every version                                                         |
+| `npx orbel openapi --output=openapi.json`           | Write the OpenAPI 3.1 document                                                           |
+| `npx orbel check`                                   | Run every check, as `npm run check` does                                                 |
+| `npx orbel serve`                                   | Serve the API                                                                            |
+| `npx orbel migrate`                                 | Apply the migrations of `database/migrations`                                            |
+| `npx orbel make seed orders`                        | Create the next file of `database/seeds`                                                 |
+| `npx orbel db seed`                                 | Fill the tables with fake rows                                                           |
+| `npx orbel db reset`                                | Erase the whole database, then apply the migrations again, on a development machine only |
+| `npx orbel make migration create_products`          | Write the next migration                                                                 |
+| `npx orbel mcp`                                     | Give the routes, the OpenAPI document and the checks to an AI agent                      |
+| `npx orbel ai install`                              | Copy the skills of `.ai/skills` where the AI agents read them                            |
+| `npx orbel up`                                      | Start the API with Docker                                                                |
+| `npx orbel version new`                             | Start the next version of the API from the last one                                      |
+| `npx orbel version deprecate --sunset=2027-07-01 1` | Announce the end of a version to its clients                                             |
 
 Add `--json` to any command for an output that a program reads.
 
