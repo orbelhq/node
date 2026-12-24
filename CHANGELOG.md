@@ -9,6 +9,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - The seeds concern the database, not the routes: `bootstrap/app.ts` declares them, `.seeds(...seeds)`, and
   `database/seeds/index.ts` lists them. A project that declares them in `bootstrap/routes.ts` still works.
+- The rules say how a domain calls one in layers: through its service, `service.ts`, which that domain has only when
+  another one calls it. In layers, the call is in an adapter, behind a port.
 
 ## [1.1.0] - 2026-12-24
 
