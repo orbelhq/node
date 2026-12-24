@@ -17,6 +17,9 @@ services:
 
   api:
     <<: *api
+    restart: unless-stopped
+    # SHUTDOWN_TIMEOUT for the requests in flight, then the connections of the database.
+    stop_grace_period: 15s
     depends_on:
       migrate:
         condition: service_completed_successfully
