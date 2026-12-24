@@ -7,8 +7,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- The seeds concern the database, not the routes: `bootstrap/app.ts` declares them, `.seeds(...seeds)`, and
-  `database/seeds/index.ts` lists them. A project that declares them in `bootstrap/routes.ts` still works.
+- The core moves to [1.2.0](https://github.com/orbelhq/node-framework/releases/tag/v1.2.0), which brings
+  `orbel make seed` and `orbel db reset`.
+- The seeds concern the database, not the routes: `orbel db seed` runs every file of `database/seeds/`, in the order of
+  their numbers, `0001_users.ts`, and no line names them. A project that calls `.seeds(...)` still works.
 - The rules say how a domain calls one in layers: through its service, `service.ts`, which that domain has only when
   another one calls it. In layers, the call is in an adapter, behind a port.
 

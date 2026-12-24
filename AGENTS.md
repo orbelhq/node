@@ -99,9 +99,10 @@ says where each one keeps each concept.
 ## Where code goes
 
 `src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `bootstrap/app.ts` sets what every domain shares:
-the middlewares, one of your own in `bootstrap/middleware/`, the limit of each client and the seeds, `.seeds(...seeds)`.
+the middlewares, one of your own in `bootstrap/middleware/`, and the limit of each client.
 `bootstrap/routes.ts` lists the domains of each version, `const v1 = [usersRoutes]`. `database/migrations/` holds the
-tables, one `.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
+tables, one `.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, which runs every file in
+the order of the numbers.
 
 Each folder of `src/` is a domain. It is flat, `src/<domain>/`, with a file per role:
 
