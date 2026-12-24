@@ -9,7 +9,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- The core moves to [1.3.0](https://github.com/orbelhq/node-framework/releases/tag/v1.3.0), which limits every body and what
+- The core moves to [1.3.1](https://github.com/orbelhq/node-framework/releases/tag/v1.3.1), which limits every body and what
   a request waits for the database. Its
   [upgrade guide](https://github.com/orbelhq/node-framework/blob/1.x/UPGRADE.md#from-12-to-13) says what to look at.
 - `.env.example` names `DATABASE_ACQUIRE_TIMEOUT` and `DATABASE_TIMEOUT`.
