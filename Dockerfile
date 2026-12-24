@@ -2,7 +2,8 @@
 FROM node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+# ESLint and TypeScript are optional peers of the core: a server needs neither, nor does a driver of a database.
+RUN npm ci --omit=dev --omit=optional --ignore-scripts && npm cache clean --force
 COPY src src
 COPY bootstrap bootstrap
 COPY database database

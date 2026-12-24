@@ -20,6 +20,11 @@ services:
     restart: unless-stopped
     # SHUTDOWN_TIMEOUT for the requests in flight, then the connections of the database.
     stop_grace_period: 15s
+    # An API that a flood fills starts again, rather than take the memory of the whole computer.
+    deploy:
+      resources:
+        limits:
+          memory: 1G
     depends_on:
       migrate:
         condition: service_completed_successfully

@@ -5,6 +5,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-24
+
+### Changed
+
+- The core moves to [1.4.0](https://github.com/orbelhq/node-framework/releases/tag/v1.4.0), which counts a limit in the
+  database for several instances, deletes the expired sessions, and keeps the values that a database refused out of the log.
+  Its [upgrade guide](https://github.com/orbelhq/node-framework/blob/1.x/UPGRADE.md#from-13-to-14) says what to look at.
+- The image leaves out ESLint and TypeScript: 15 MB of packages, and no longer 63. A package of yours that needs an optional
+  one, such as `sharp`, needs `--omit=optional` out of the `Dockerfile`.
+- With `docker compose up`, the API has 1 GB of memory at most.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed
