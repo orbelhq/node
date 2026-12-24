@@ -5,9 +5,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-24
+
 ### Changed
 
-- The core moves to [1.2.0](https://github.com/orbelhq/node-framework/releases/tag/v1.2.0), which brings
+- The core moves to [1.2.1](https://github.com/orbelhq/node-framework/releases/tag/v1.2.1), which brings
   `orbel make seed` and `orbel db reset`.
 - The seeds concern the database, not the routes: `orbel db seed` runs every file of `database/seeds/`, in the order of
   their numbers, `0001_users.ts`, and no line names them. A project that calls `.seeds(...)` still works.
