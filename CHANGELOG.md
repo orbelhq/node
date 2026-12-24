@@ -5,6 +5,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
+### Changed
+
+- The core moves to [1.3.0](https://github.com/orbelhq/node-framework/releases/tag/v1.3.0), which limits every body and what
+  a request waits for the database. Its
+  [upgrade guide](https://github.com/orbelhq/node-framework/blob/1.x/UPGRADE.md#from-12-to-13) says what to look at.
+- `.env.example` names `DATABASE_ACQUIRE_TIMEOUT` and `DATABASE_TIMEOUT`.
+
+### Fixed
+
+- With `docker compose up`, the API starts again after an error that stopped it, and `docker compose down` leaves it the
+  time to finish its requests.
+
 ## [1.2.0] - 2026-12-24
 
 ### Changed
