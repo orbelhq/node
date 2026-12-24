@@ -13,7 +13,7 @@
     "start": "node --env-file-if-exists=.env src/main.ts",
     "check": "orbel check",
     "test": "orbel check test",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git --git-dir=.git config core.hooksPath .githooks || echo No git hooks installed: this folder is not the root of a repository."
   },
   "dependencies": {
     "@orbel/framework": "1.5.0",

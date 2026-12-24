@@ -9,8 +9,8 @@ that only serves JSON. The framework itself never lives here. The project starts
 ## Verify
 
 A task is finished only when `npm run check` passes. It runs, in order: Prettier, `tsc`, ESLint,
-the guard, the tests of `node --test` with coverage and `npm audit`. CI runs the same command. `npm install` installs the
-git hooks: the fast checks before each commit, `npm run check` before each push. Node.js (`engines`) runs the TypeScript, the tests and the tools: there is no other runtime. A step you could not run is reported as not run, with its
+the guard, the tests of `node --test` with coverage and `npm audit`. CI runs the same command. `npm install`, at the root of a
+repository, installs the git hooks: the fast checks before each commit, `npm run check` before each push. Node.js (`engines`) runs the TypeScript, the tests and the tools: there is no other runtime. A step you could not run is reported as not run, with its
 cause, never as passed.
 
 | Task                                                  | Command                                                             |
