@@ -11,8 +11,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
   `orbel make seed` and `orbel db reset`.
 - The seeds concern the database, not the routes: `orbel db seed` runs every file of `database/seeds/`, in the order of
   their numbers, `0001_users.ts`, and no line names them. A project that calls `.seeds(...)` still works.
-- The rules say how a domain calls one in layers: through its service, `service.ts`, which that domain has only when
+- The rules say how a domain calls one in layers: through its service, `order.service.ts`, which that domain has only when
   another one calls it. In layers, the call is in an adapter, behind a port.
+- Each file of a domain has the name of its model, then its role: `user.controller.ts`, `user.service.ts`,
+  `order.module.ts`, as `orbel make resource` writes them. A project that keeps `controller.ts` still works.
 
 ## [1.1.0] - 2026-12-24
 

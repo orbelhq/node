@@ -1,6 +1,6 @@
 import type { App, Config } from '@orbel/framework';
 
-import { usersRoutes } from '../src/users/routes.ts';
+import { usersRoutes } from '../src/users/user.routes.ts';
 import { createApp } from './app.ts';
 
 /** Version 1 of the API, served under /v1: the routes of each domain. */

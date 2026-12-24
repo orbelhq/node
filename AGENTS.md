@@ -104,28 +104,29 @@ the middlewares, one of your own in `bootstrap/middleware/`, and the limit of ea
 tables, one `.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, which runs every file in
 the order of the numbers.
 
-Each folder of `src/` is a domain. It is flat, `src/<domain>/`, with a file per role:
+Each folder of `src/` is a domain. It is flat, `src/<domain>/`, with a file per role, named after the model, such as
+`user.service.ts`:
 
-| File            | Holds                                                                                 | Never uses                        |
-| --------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
-| `routes.ts`     | Its endpoints: a function that gives their list                                       | The storage                       |
-| `controller.ts` | What answers each route: it reads the request, calls the service and gives the result | The storage, the routes           |
-| `params.ts`     | The Zod schemas of what a client sends                                                | HTTP, the storage, any other role |
-| `response.ts`   | The public JSON                                                                       | HTTP, the storage, the service    |
-| `service.ts`    | The use cases on its table, which every other domain goes through                     | HTTP, the response                |
-| `<model>.ts`    | The model: what is stored, and the rules that it keeps by itself                      | HTTP, any other role              |
+| File                    | Holds                                                                                 | Never uses                        |
+| ----------------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
+| `<model>.routes.ts`     | Its endpoints: a function that gives their list                                       | The storage                       |
+| `<model>.controller.ts` | What answers each route: it reads the request, calls the service and gives the result | The storage, the routes           |
+| `<model>.params.ts`     | The Zod schemas of what a client sends                                                | HTTP, the storage, any other role |
+| `<model>.response.ts`   | The public JSON                                                                       | HTTP, the storage, the service    |
+| `<model>.service.ts`    | The use cases on its table, which every other domain goes through                     | HTTP, the response                |
+| `<model>.ts`            | The model: what is stored, and the rules that it keeps by itself                      | HTTP, any other role              |
 
 A domain whose rules weigh more than its storage is written in layers instead, as `examples/layered/` shows. Start flat, and
 move to the layers when the rules ask for it:
 
-| Folder or file    | Holds                                                                                     | Never uses                                    |
-| ----------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `domain/`         | The entities, their rules, their errors, and the ports: pure TypeScript                   | Anything but its own files                    |
-| `application/`    | The use cases, a class each                                                               | `infrastructure/`, `http/`, the storage, HTTP |
-| `infrastructure/` | The adapters of the ports: the tables, the clients of other APIs, the service of a domain | `http/`                                       |
-| `http/`           | The routes, the controller, the params and the response                                   | `infrastructure/`, the storage                |
-| `module.ts`       | A function that binds each port to its adapter, gives the errors a status and the routes  | The routes and the storage of another domain  |
-| `service.ts`      | Only when another domain calls this one: the use cases that it may call                   | `http/`                                       |
+| Folder or file       | Holds                                                                                     | Never uses                                    |
+| -------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `domain/`            | The entities, their rules, their errors, and the ports: pure TypeScript                   | Anything but its own files                    |
+| `application/`       | The use cases, a class each                                                               | `infrastructure/`, `http/`, the storage, HTTP |
+| `infrastructure/`    | The adapters of the ports: the tables, the clients of other APIs, the service of a domain | `http/`                                       |
+| `http/`              | The routes, the controller, the params and the response                                   | `infrastructure/`, the storage                |
+| `<model>.module.ts`  | A function that binds each port to its adapter, gives the errors a status and the routes  | The routes and the storage of another domain  |
+| `<model>.service.ts` | Only when another domain calls this one: the use cases that it may call                   | `http/`                                       |
 
 - Another domain, flat or in layers, is reached through its service, with its params, and its model, never through its
   table. A seed does the same.
@@ -143,8 +144,8 @@ the API itself, `api.test.ts`. `tests/unit/` tests the rules of a model without 
   `erasableSyntaxOnly`, `verbatimModuleSyntax`), ESLint runs `typescript-eslint` `strictTypeChecked` and
   `stylisticTypeChecked`. No `any`, no non-null assertion, no enum, no parameter property: Node.js runs the code by
   stripping its types.
-- Imports are static, at the top of the file; relative imports name the file with its extension (`./service.ts`).
-- A route is a value of the list of `routes.ts`, and ends with the method of the controller that answers it:
+- Imports are static, at the top of the file; relative imports name the file with its extension (`./user.service.ts`).
+- A route is a value of the list of `<model>.routes.ts`, and ends with the method of the controller that answers it:
   `route.get('/users/{id:int}').summary('Show a user').returns(UserResponse).handle(users.show)`. The calls validate the
   input, type the method and document the route: `summary`, `query`, `body` (a form when one of its fields is a
   `z.file()`), `returns`, `creates`, `requireSession`, `mcp`, `use`. `{id:int}` is an integer, `{key:uuid}` a UUID and

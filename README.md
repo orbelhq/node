@@ -43,23 +43,23 @@ http://localhost:8000/docs shows every route in a browser, with a form that send
 
 ## Project Structure
 
-| Path                   | What it holds                                                        |
-| ---------------------- | -------------------------------------------------------------------- |
-| `bootstrap/app.ts`     | What every domain shares: middlewares, limit of each client          |
-| `bootstrap/routes.ts`  | The domains of each version, a line each                             |
-| `src/<domain>/`        | A domain. `src/` holds nothing else, but the two files that start it |
-| ↳ `routes.ts`          | Its endpoints                                                        |
-| ↳ `controller.ts`      | What answers each of them                                            |
-| ↳ `params.ts`          | What a client may send, validated                                    |
-| ↳ `response.ts`        | The public JSON                                                      |
-| ↳ `service.ts`         | The use cases                                                        |
-| ↳ `<model>.ts`         | The model, with its rules                                            |
-| `database/migrations/` | The tables of the database, one `.sql` file per change               |
-| `database/seeds/`      | The fake rows of `orbel db seed`, numbered: `0001_users.ts`          |
-| `tests/`               | `feature/` calls the API as a client does, `unit/` tests the rules   |
-| `src/main.ts`          | The process: reads the environment, serves until SIGTERM             |
-| `src/orbel.ts`         | The command `orbel` of the project                                   |
-| `.ai/skills/`          | What an AI agent reads to add a domain, a route or a migration       |
+| Path                      | What it holds                                                        |
+| ------------------------- | -------------------------------------------------------------------- |
+| `bootstrap/app.ts`        | What every domain shares: middlewares, limit of each client          |
+| `bootstrap/routes.ts`     | The domains of each version, a line each                             |
+| `src/<domain>/`           | A domain. `src/` holds nothing else, but the two files that start it |
+| ↳ `<model>.routes.ts`     | Its endpoints                                                        |
+| ↳ `<model>.controller.ts` | What answers each of them                                            |
+| ↳ `<model>.params.ts`     | What a client may send, validated                                    |
+| ↳ `<model>.response.ts`   | The public JSON                                                      |
+| ↳ `<model>.service.ts`    | The use cases                                                        |
+| ↳ `<model>.ts`            | The model, with its rules                                            |
+| `database/migrations/`    | The tables of the database, one `.sql` file per change               |
+| `database/seeds/`         | The fake rows of `orbel db seed`, numbered: `0001_users.ts`          |
+| `tests/`                  | `feature/` calls the API as a client does, `unit/` tests the rules   |
+| `src/main.ts`             | The process: reads the environment, serves until SIGTERM             |
+| `src/orbel.ts`            | The command `orbel` of the project                                   |
+| `.ai/skills/`             | What an AI agent reads to add a domain, a route or a migration       |
 
 Two examples show a domain, each one with its migration and its tests. Copy one over the project to run it,
 `cp -R examples/flat/. .`, or delete `examples/`:

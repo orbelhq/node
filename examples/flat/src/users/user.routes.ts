@@ -1,9 +1,9 @@
 import { type App, pageOf, route, type RouteList } from '@orbel/framework';
 
-import { UserController } from './controller.ts';
-import { CreateUserParams, ListUsersParams, UpdateUserParams } from './params.ts';
-import { UserResponse } from './response.ts';
-import { UserService } from './service.ts';
+import { UserController } from './user.controller.ts';
+import { CreateUserParams, ListUsersParams, UpdateUserParams } from './user.params.ts';
+import { UserResponse } from './user.response.ts';
+import { UserService } from './user.service.ts';
 
 /**
  * The routes of the users: `bootstrap/routes.ts` lists them in a version.

@@ -5,11 +5,11 @@ description: Add behaviour around the requests of an Orbel Node.js API (CORS, ra
 
 # Middlewares
 
-| Scope       | Where                                                                     |
-| ----------- | ------------------------------------------------------------------------- |
-| Every route | `.use(...)` in `bootstrap/app.ts`, the first one outermost                |
-| Some routes | `route.group('/admin').use(...).routes(...)`, in `src/<domain>/routes.ts` |
-| One route   | `.use(...)` on the route, in `src/<domain>/routes.ts`                     |
+| Scope       | Where                                                                             |
+| ----------- | --------------------------------------------------------------------------------- |
+| Every route | `.use(...)` in `bootstrap/app.ts`, the first one outermost                        |
+| Some routes | `route.group('/admin').use(...).routes(...)`, in `src/<domain>/<model>.routes.ts` |
+| One route   | `.use(...)` on the route, in `src/<domain>/<model>.routes.ts`                     |
 
 - Rate limit: `throttle({ requests: 60, seconds: 60 })` answers `429` with `Retry-After`; a stricter one for a sign-in:
   `throttle({ requests: 5, seconds: 60 })`. Behind a proxy, `TRUSTED_PROXIES=10.0.0.0/8` in `.env` counts each client by its

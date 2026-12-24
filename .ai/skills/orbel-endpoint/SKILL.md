@@ -5,12 +5,12 @@ description: Add or change an endpoint of an Orbel Node.js API. Use when adding 
 
 # Add an endpoint
 
-1. The input, if any, in `src/<domain>/params.ts`: `export const PublishParams = z.object({ at: z.iso.date() })`, with its type
-   of the same name.
-2. The use case in `service.ts`: `publish(id: number, { at }: PublishParams): Promise<Product>`.
-3. A method in `controller.ts`, an arrow function that names what it reads:
+1. The input, if any, in `src/<domain>/<model>.params.ts`: `export const PublishParams = z.object({ at: z.iso.date() })`,
+   with its type of the same name.
+2. The use case in `<model>.service.ts`: `publish(id: number, { at }: PublishParams): Promise<Product>`.
+3. A method in `<model>.controller.ts`, an arrow function that names what it reads:
    `readonly publish = ({ params, body }: Context<{ params: ById; body: PublishParams }>): Promise<Product> => ...`.
-4. The route, in a list of `routes.ts`: `route.post('/products/{id:int}/publish').summary('Publish a product')
+4. The route, in a list of `<model>.routes.ts`: `route.post('/products/{id:int}/publish').summary('Publish a product')
 .body(PublishParams).returns(ProductResponse).handle(products.publish)`. The method comes last: the calls before type it.
 5. A test in `tests/feature/<domain>.test.ts`, then `npm run check`.
 
