@@ -5,7 +5,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-The core moves to [1.1.0](https://github.com/orbelhq/node-framework/releases/tag/v1.1.0).
+## [1.1.0] - 2026-12-24
+
+The core moves to [1.1.1](https://github.com/orbelhq/node-framework/releases/tag/v1.1.1).
 
 ### Changed
 
