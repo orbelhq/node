@@ -52,3 +52,7 @@ https://github.com/orbelhq/node/tree/1.x/examples/layered.
 5. `module.ts`: `ordersModule(app)` builds them all, gives the errors a status with
    `app.problems([OrderClosed, { status: 409, title: 'The order is closed' }])`, and gives the routes. List it in
    `bootstrap/routes.ts`: `const v1 = [ordersModule]`.
+6. To call another domain, a use case asks for a port, such as `Prices`. Its adapter, in `infrastructure/`, receives the
+   `ProductService`, and `module.ts` builds it: `new ProductService(app.storage)`.
+7. `service.ts`, only when another domain calls this one: `OrderService` receives the storage, builds the adapters and
+   gives the use cases that the others may call. ESLint refuses the `infrastructure/` of another domain.

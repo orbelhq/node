@@ -117,15 +117,16 @@ Each folder of `src/` is a domain. It is flat, `src/<domain>/`, with a file per 
 A domain whose rules weigh more than its storage is written in layers instead, as `examples/layered/` shows. Start flat, and
 move to the layers when the rules ask for it:
 
-| Folder or file    | Holds                                                                                    | Never uses                                    |
-| ----------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `domain/`         | The entities, their rules, their errors, and the ports: pure TypeScript                  | Anything but its own files                    |
-| `application/`    | The use cases, a class each                                                              | `infrastructure/`, `http/`, the storage, HTTP |
-| `infrastructure/` | The adapters of the ports: the tables, the clients of other APIs                         | `http/`                                       |
-| `http/`           | The routes, the controller, the params and the response                                  | `infrastructure/`, the storage                |
-| `module.ts`       | A function that binds each port to its adapter, gives the errors a status and the routes | The routes and the storage of another domain  |
+| Folder or file    | Holds                                                                                     | Never uses                                    |
+| ----------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `domain/`         | The entities, their rules, their errors, and the ports: pure TypeScript                   | Anything but its own files                    |
+| `application/`    | The use cases, a class each                                                               | `infrastructure/`, `http/`, the storage, HTTP |
+| `infrastructure/` | The adapters of the ports: the tables, the clients of other APIs, the service of a domain | `http/`                                       |
+| `http/`           | The routes, the controller, the params and the response                                   | `infrastructure/`, the storage                |
+| `module.ts`       | A function that binds each port to its adapter, gives the errors a status and the routes  | The routes and the storage of another domain  |
+| `service.ts`      | Only when another domain calls this one: the use cases that it may call                   | `http/`                                       |
 
-- Another domain is reached through its service, or its use cases, with their params, and its model, never through its
+- Another domain, flat or in layers, is reached through its service, with its params, and its model, never through its
   table. A seed does the same.
 - A flat domain may add a file for a role of its own, such as the client of another API: `src/orders/payments.ts`. Nothing is
   written in advance: no empty file, second model, repository interface or event without a need.
