@@ -45,8 +45,8 @@ http://localhost:8000/docs shows every route in a browser, with a form that send
 
 | Path                   | What it holds                                                        |
 | ---------------------- | -------------------------------------------------------------------- |
-| `bootstrap/app.ts`     | What every domain shares: the middlewares, the limit of each client  |
-| `bootstrap/routes.ts`  | The domains of each version, a line each, then the seeds             |
+| `bootstrap/app.ts`     | What every domain shares: middlewares, limit of each client, seeds   |
+| `bootstrap/routes.ts`  | The domains of each version, a line each                             |
 | `src/<domain>/`        | A domain. `src/` holds nothing else, but the two files that start it |
 | ↳ `routes.ts`          | Its endpoints                                                        |
 | ↳ `controller.ts`      | What answers each of them                                            |
