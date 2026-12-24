@@ -5,6 +5,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The seeds concern the database, not the routes: `bootstrap/app.ts` declares them, `.seeds(...seeds)`, and
+  `database/seeds/index.ts` lists them. A project that declares them in `bootstrap/routes.ts` still works.
+
 ## [1.1.0] - 2026-12-24
 
 The core moves to [1.1.1](https://github.com/orbelhq/node-framework/releases/tag/v1.1.1).

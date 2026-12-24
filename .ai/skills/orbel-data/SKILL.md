@@ -56,6 +56,7 @@ never in the text of a query. Paginate every list; never query inside a loop: `f
 
 ## Seeds
 
-`database/seeds/<domain>.ts` creates fake rows through the service, and `bootstrap/routes.ts` declares it with
-`app.seeds(seedUsers)`. `examples/flat/database/seeds/users.ts` is an example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
+`database/seeds/<domain>.ts` creates fake rows through the service, and `database/seeds/index.ts` lists it in `seeds`, after
+the seeds whose rows it names. `bootstrap/app.ts` declares them once, with `.seeds(...seeds)`. `examples/flat/database/seeds/`
+is an example. `Fake` gives `name()`, `email()`, `word()`, `sentence(6)`,
 `number(1, 100)`, `boolean()`, `date()` and `pick(['draft', 'published'])`. `npx orbel db seed` runs them.
