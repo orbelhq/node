@@ -14,9 +14,9 @@ description: Shape what an endpoint of an Orbel Node.js API returns (public JSON
 | `accepted(job, { location, retryAfter })`, with `.accepts(JobResponse)`                           | `202`, for work that ends later |
 | nothing, without `returns`                                                                        | `204`                           |
 
-What `returns` and `creates` take is the public JSON, never the model: `ProductResponse`, in `src/<domain>/response.ts`, is a Zod
-schema that lists the public fields. A field that it does not list is never sent, so the model can change without breaking
-the clients.
+What `returns` and `creates` take is the public JSON, never the model: `ProductResponse`, in `src/<domain>/<model>.response.ts`,
+is a Zod schema that lists the public fields. A field that it does not list is never sent, so the model can change without
+breaking the clients.
 
 A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change, the route says `.precondition()`, and the
 method gives `precondition.on(ProductResponse)` of the context to the service, then to `update` or `delete` of the table:

@@ -21,7 +21,7 @@ readonly signIn = async ({ body }: Context<{ body: Credentials }>): Promise<Toke
 
 - Check the credentials against a stored hash, never a password in clear: `scrypt` and `timingSafeEqual` of `node:crypto`. A
   wrong email and a wrong password answer the same `401`, with the same message.
-- `.requireSession(sessions)` on a route or a group of `src/<domain>/routes.ts` answers `401` without
+- `.requireSession(sessions)` on a route or a group of `src/<domain>/<model>.routes.ts` answers `401` without
   `Authorization: Bearer <token>`, and gives `session.account` and `session.values` to the controller. Sign out with
   `await sessions.end(session)`, or everywhere with `await sessions.endAll(session.account)`, for example when the password
   changes. Call `sessions.rotate(session)`, which gives the session a new token, when the rights of the account change.

@@ -5,8 +5,8 @@ import type { PayOrder } from '../application/pay-order.ts';
 import type { PlaceOrder } from '../application/place-order.ts';
 import type { RepeatOrder } from '../application/repeat-order.ts';
 import type { ShowOrder } from '../application/show-order.ts';
-import type { PlaceOrderParams } from './params.ts';
-import { type OrderView, viewOf } from './response.ts';
+import type { PlaceOrderParams } from './order.params.ts';
+import { type OrderView, viewOf } from './order.response.ts';
 
 /** The use cases that the routes of the orders call. */
 export interface OrderUseCases {

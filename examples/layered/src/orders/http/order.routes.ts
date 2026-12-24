@@ -1,8 +1,8 @@
 import { route, type RouteList } from '@orbel/framework';
 
-import { OrderController, type OrderUseCases } from './controller.ts';
-import { PlaceOrderParams } from './params.ts';
-import { OrderResponse } from './response.ts';
+import { OrderController, type OrderUseCases } from './order.controller.ts';
+import { PlaceOrderParams } from './order.params.ts';
+import { OrderResponse } from './order.response.ts';
 
 /**
  * The routes of the orders, for the module to declare.

@@ -1,6 +1,6 @@
 import type { App, Config } from '@orbel/framework';
 
-import { ordersModule } from '../src/orders/module.ts';
+import { ordersModule } from '../src/orders/order.module.ts';
 import { createApp } from './app.ts';
 
 /** Version 1 of the API, served under /v1: the module of each domain. */

@@ -1,6 +1,6 @@
 import type { Check, Page, PageRequest, Storage, Table } from '@orbel/framework/data';
 
-import type { CreateUserParams, ListUsersParams, UpdateUserParams } from './params.ts';
+import type { CreateUserParams, ListUsersParams, UpdateUserParams } from './user.params.ts';
 import { deactivated, User } from './user.ts';
 
 /**

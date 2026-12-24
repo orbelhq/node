@@ -6,7 +6,7 @@ import { PlaceOrder } from './application/place-order.ts';
 import { RepeatOrder } from './application/repeat-order.ts';
 import { ShowOrder } from './application/show-order.ts';
 import { OrderChanged, OrderClosed, OrderNotFound } from './domain/errors.ts';
-import { ordersRoutes } from './http/routes.ts';
+import { ordersRoutes } from './http/order.routes.ts';
 import { SqlOrders } from './infrastructure/sql-orders.ts';
 
 /** The orders: gives the errors of the domain a status, binds its port to its adapter, and declares its routes. */

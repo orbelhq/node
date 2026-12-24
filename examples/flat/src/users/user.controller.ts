@@ -1,9 +1,9 @@
 import { type ById, type Context, type Created, created, type Precondition } from '@orbel/framework';
 import type { Page, PageRequest } from '@orbel/framework/data';
 
-import type { CreateUserParams, ListUsersParams, UpdateUserParams } from './params.ts';
-import { UserResponse } from './response.ts';
-import type { UserService } from './service.ts';
+import type { CreateUserParams, ListUsersParams, UpdateUserParams } from './user.params.ts';
+import { UserResponse } from './user.response.ts';
+import type { UserService } from './user.service.ts';
 import type { User } from './user.ts';
 
 /** Answers the routes of the users. An unknown id answers 404 by itself. */
