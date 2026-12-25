@@ -5,6 +5,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-25
+
+### Changed
+
+- The core moves to [1.6.0](https://github.com/orbelhq/node-framework/releases/tag/v1.6.0). On MySQL and MariaDB, a
+  transaction that changes several rows reads each one as it is stored. While a database only reads, as when another
+  server takes over from it, the writes answer `503`, and `/ready`, still `200`, says `"database": "read_only"`.
+  A project that keeps its sessions or its counters in the database applies the migration of their table before it
+  starts: see the [upgrade guide](https://github.com/orbelhq/node-framework/blob/1.x/UPGRADE.md#from-15-to-16).
+
 ## [1.5.1] - 2026-12-25
 
 ### Changed
