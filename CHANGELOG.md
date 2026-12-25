@@ -5,6 +5,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-25
+
+### Changed
+
+- The core moves to [1.7.0](https://github.com/orbelhq/node-framework/releases/tag/v1.7.0). A migration whose first line
+  is `-- orbel:no-transaction` runs outside a transaction, to add an index to a large table while the API writes, and the
+  log says whether an outage comes from the database or from its replica. `orbel migrate` waits a minute at most for
+  another process that migrates. A project changes nothing.
+
 ## [1.6.0] - 2026-12-25
 
 ### Changed
