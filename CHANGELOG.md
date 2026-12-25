@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-25
+
+### Fixed
+
+- The core moves to [1.7.2](https://github.com/orbelhq/node-framework/releases/tag/v1.7.2): on macOS, `sessions.rotate` with the cache
+  files could give a session to several requests that rotate one token at once. A project changes nothing else.
+
 ## [1.7.1] - 2026-12-25
 
 ### Changed
