@@ -31,10 +31,10 @@ export function deactivated(user: User): Pick<User, 'active'> {
 
 The service calls `this.#table.change(id, deactivated)`: of two requests at once, the second gets what the first stored.
 
-`DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
-`mysql://user:password@host:3306/name`. For PostgreSQL, run `npm install pg` and write `new App(config, [postgres])` in
-`bootstrap/app.ts`, with `postgres` from `@orbel/framework/postgres`; for MySQL, `npm install mysql2` and `mysql` from
-`@orbel/framework/mysql`.
+`DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://host:5432/name` or `mysql://host:3306/name`,
+with the user and the password before the host. For PostgreSQL, run `npm install pg` and write
+`new App(config, [postgres])` in `bootstrap/app.ts`, with `postgres` from `@orbel/framework/postgres`; for MySQL,
+`npm install mysql2` and `mysql` from `@orbel/framework/mysql`.
 
 ## Migrations
 

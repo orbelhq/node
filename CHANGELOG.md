@@ -5,6 +5,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The examples of `DATABASE_URL` in `.env.example` and in the skill `orbel-data` hold no password, even a false one: a
+  scan of secrets refused a project that had just been created.
+
 ## [1.7.0] - 2026-12-25
 
 ### Changed
