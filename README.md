@@ -25,7 +25,7 @@ You need Node.js 26 or later, and nothing else: it runs the TypeScript of the AP
 ```bash
 git clone https://github.com/orbelhq/node my-api
 cd my-api
-npm install            # also installs the git hooks
+npm install            # also installs the git hooks, at the root of a repository
 cp .env.example .env
 npx orbel make resource Product name:string price:number
 npm run dev            # applies the migrations, then serves the API

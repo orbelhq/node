@@ -5,6 +5,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `npm install` installs the git hooks only when the project is the root of its repository. In a folder of a larger one,
+  such as `apps/api`, it replaced the hooks of the whole repository; outside git, it failed. It now says that it installs
+  none. A project made before changes its script `prepare` by hand.
+
 ## [1.5.0] - 2026-12-24
 
 ### Added
