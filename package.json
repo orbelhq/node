@@ -16,7 +16,7 @@
     "prepare": "git --git-dir=.git config core.hooksPath .githooks || echo No git hooks installed: this folder is not the root of a repository."
   },
   "dependencies": {
-    "@orbel/framework": "1.7.0",
+    "@orbel/framework": "1.7.1",
     "kysely": "0.29.10",
     "zod": "4.6.7"
   },

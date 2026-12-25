@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-25
+
+### Changed
+
+- The core moves to [1.7.1](https://github.com/orbelhq/node-framework/releases/tag/v1.7.1), whose `orbel check` no longer
+  refuses the format of `pnpm-lock.yaml`. A project changes nothing.
+
 ### Fixed
 
 - The examples of `DATABASE_URL` in `.env.example` and in the skill `orbel-data` hold no password, even a false one: a
