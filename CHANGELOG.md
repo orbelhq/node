@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-25
+
+### Changed
+
+- The core moves to [1.5.1](https://github.com/orbelhq/node-framework/releases/tag/v1.5.1), whose `orbel check` works in a
+  workspace of pnpm, and runs the files of the tests one after the other on PostgreSQL and MySQL. A project changes
+  nothing.
+
 ### Fixed
 
 - `npm install` installs the git hooks only when the project is the root of its repository. In a folder of a larger one,
