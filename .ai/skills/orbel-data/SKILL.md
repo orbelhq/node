@@ -1,6 +1,6 @@
 ---
 name: orbel-data
-description: Store the data of an Orbel Node.js API in its SQL database (tables, migrations, business rules, seeds). Use when writing a migration, a query, a rule on what is stored or fake rows.
+description: Store the data of an Orbel Node.js API in its SQL database (tables, migrations, business rules, background jobs, seeds). Use when writing a migration, a query, a rule on what is stored, work that runs later or fake rows.
 ---
 
 # Store data
@@ -53,6 +53,54 @@ field. An applied migration is never edited: add one.
 A query that a table does not have is written with Kysely: `app.database.queries`, given to the service that needs it. Name
 its columns with `queries.$extendTables<{ products: { id: number; price: number } }>()`. Values go through its parameters,
 never in the text of a query. Paginate every list; never query inside a loop: `findMany(ids)` reads many rows at once.
+
+## Background jobs
+
+Work that may wait, such as an email, is stored with the row that needs it, then a worker runs it in another process.
+
+```sh
+npx orbel make migration jobs   # the tables of the jobs, once
+npx orbel migrate
+npx orbel jobs work             # beside the API: several share the work
+```
+
+1. `src/orders/receipt.job.ts` names the job and its payload, an id rather than a whole row:
+   `export const receiptJob = job('orders.send_receipt', z.object({ number: z.int() }))`, with `job` of `@orbel/framework/jobs`.
+2. The service receives a `Jobs<typeof receiptJob>`, and enqueues in the transaction of the row:
+
+   ```ts
+   await this.#storage.transaction(async () => {
+     const order = await this.#orders.create(params);
+
+     await this.#jobs.enqueue('orders.send_receipt', { number: order.id }, { key: `order:${String(order.id)}` });
+   });
+   ```
+
+3. `src/orders/order.jobs.ts` gives the handlers of the domain. A handler calls the service, never the storage:
+
+   ```ts
+   export function orderJobs(app: App): JobList {
+     const orders = new OrderService(app.storage, app.queue(receiptJob));
+
+     return [
+       receiptJob.handle(async ({ number }, job) => {
+         await orders.sendReceipt(number, job.id);
+         await job.complete(() => orders.markReceiptSent(number));
+       }),
+     ];
+   }
+   ```
+
+4. `bootstrap/routes.ts` declares them: `createApp(config).jobs(orderJobs).version(1, ...v1)`. The routes of the domain build
+   their service with `app.queue(receiptJob)` too.
+
+A job may run twice, after a crash: `job.complete` keeps an effect of the database once, and `job.id`, the same at each
+attempt, lets the API that you call know a second one. Call that API before `job.complete`, never inside. A handler that
+throws is tried again, later each time, then the job stays as `failed`: `npx orbel jobs status` lists it, `npx orbel jobs
+retry <id>` runs it again and `npx orbel jobs delete <id>` deletes it. Put no secret in a payload nor in an error.
+
+In layers, both files are in `infrastructure/`: the use case asks for a port, such as `Receipts`, whose adapter enqueues,
+and the handler calls a use case. `order.module.ts` exports the function that `bootstrap/routes.ts` gives to `.jobs(...)`.
 
 ## Seeds
 

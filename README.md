@@ -54,6 +54,8 @@ http://localhost:8000/docs shows every route in a browser, with a form that send
 | ↳ `<model>.response.ts`   | The public JSON                                                      |
 | ↳ `<model>.service.ts`    | The use cases                                                        |
 | ↳ `<model>.ts`            | The model, with its rules                                            |
+| ↳ `<job>.job.ts`          | A background job: its name and its payload                           |
+| ↳ `<model>.jobs.ts`       | What does the jobs of the domain                                     |
 | `database/migrations/`    | The tables of the database, one `.sql` file per change               |
 | `database/seeds/`         | The fake rows of `orbel db seed`, numbered: `0001_users.ts`          |
 | `tests/`                  | `feature/` calls the API as a client does, `unit/` tests the rules   |
@@ -104,6 +106,10 @@ the domains that exist alone, and says what it could not write, and why.
 | `npx orbel db seed`                                 | Fill the tables with fake rows                                                           |
 | `npx orbel db reset`                                | Erase the whole database, then apply the migrations again, on a development machine only |
 | `npx orbel make migration create_products`          | Write the next migration                                                                 |
+| `npx orbel make migration jobs`                     | Write the migration of the background jobs                                               |
+| `npx orbel jobs work`                               | Run the background jobs, until it is stopped                                             |
+| `npx orbel jobs status`                             | Count the jobs, and list the workers and the failed jobs                                 |
+| `npx orbel jobs retry <id>`                         | Run a failed job again; `jobs delete <id>` deletes it                                    |
 | `npx orbel mcp`                                     | Give the routes, the OpenAPI document and the checks to an AI agent                      |
 | `npx orbel ai install`                              | Copy the skills of `.ai/skills` where the AI agents read them                            |
 | `npx orbel up`                                      | Start the API with Docker                                                                |
@@ -151,6 +157,20 @@ route runs.
 
 A MySQL server without TLS on your computer also needs `?allowPublicKeyRetrieval=true` at the end of `DATABASE_URL`.
 
+## Background Jobs
+
+Work that may wait, such as an email, is a job: the service stores it in the transaction of the row that needs it, and a
+worker runs it, in a process beside the API. Create their tables once, then start a worker:
+
+```bash
+npx orbel make migration jobs
+npx orbel migrate
+npx orbel jobs work
+```
+
+Without a worker, the jobs wait in their table. The skill [orbel-data](.ai/skills/orbel-data/SKILL.md) shows how to write one, and the
+[guide](https://github.com/orbelhq/node-framework/blob/1.x/docs/guide.md#background-jobs) every option.
+
 ## In a Container
 
 ```bash
@@ -160,12 +180,16 @@ docker compose up --build
 A first container applies the migrations, then the API answers on http://localhost:8000 with the settings of `.env`, as a user without
 rights, and keeps its data in a volume. Without `.env`, it runs in production mode.
 
+Once the project has a background job, write `COMPOSE_PROFILES=jobs` in `.env`: a worker then starts beside the API.
+`docker compose up --scale worker=3` starts three.
+
 ## Before Going Online
 
 The routes that `orbel make resource` writes are open to anyone: protect those that change data with a session. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how. Keep `APP_DEBUG=false` on a server,
 and set `APP_HOSTS`. Each client may send 60 requests a minute, as `bootstrap/app.ts` says. Behind a proxy, set
 `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address. `GET /health` answers while the API runs,
-and `GET /ready` answers `503` while its database is down, for a load balancer.
+and `GET /ready` answers `503` while its database is down, for a load balancer. A project with background jobs also needs a
+worker, `node src/orbel.ts jobs work`, that your server starts again when it ends.
 
 ## Documentation
 
