@@ -13,25 +13,25 @@ the guard, the tests of `node --test` with coverage and `npm audit`. CI runs the
 repository, installs the git hooks: the fast checks before each commit, `npm run check` before each push. Node.js (`engines`) runs the TypeScript, the tests and the tools: there is no other runtime. A step you could not run is reported as not run, with its
 cause, never as passed.
 
-| Task                                                  | Command                                                             |
-| ----------------------------------------------------- | ------------------------------------------------------------------- |
-| Verify                                                | `npm run check`                                                     |
-| One step                                              | `npx orbel check format`, `types`, `lint`, `guard`, `test`, `audit` |
-| Format                                                | `npx prettier --write .`                                            |
-| Write a domain, its routes and its tests              | `npx orbel make resource Product name:string`                       |
-| Write the domains of an OpenAPI document              | `npx orbel make api openapi.json`                                   |
-| List the routes, with their input for a program       | `npx orbel routes`, with `--json`                                   |
-| Give the skills of `.ai/skills` to your AI agent      | `npx orbel ai install`                                              |
-| Start or deprecate a version of the API               | `npx orbel version new`, `npx orbel version deprecate 1`            |
-| Apply the migrations                                  | `npx orbel migrate`                                                 |
-| Run the background jobs, beside the API               | `npx orbel jobs work`                                               |
-| Count the jobs, and list the workers and the failures | `npx orbel jobs status`                                             |
-| Check the examples as projects                        | `sh scripts/examples.sh`                                            |
-| Migrate, serve, and start again at each change        | `npm run dev`                                                       |
-| Write the JavaScript of the API in `dist/`            | `npm run build`                                                     |
-| Serve the API                                         | `npm run start`                                                     |
-| Read the OpenAPI 3.1 document (with `APP_DEBUG=true`) | http://localhost:8000/openapi.json                                  |
-| Try the routes on a page (with `APP_DEBUG=true`)      | http://localhost:8000/docs                                          |
+| Task                                                                      | Command                                                             |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Verify                                                                    | `npm run check`                                                     |
+| One step                                                                  | `npx orbel check format`, `types`, `lint`, `guard`, `test`, `audit` |
+| Format                                                                    | `npx prettier --write .`                                            |
+| Write a domain, its routes and its tests                                  | `npx orbel make resource Product name:string`                       |
+| Write the domains of an OpenAPI document                                  | `npx orbel make api openapi.json`                                   |
+| List the routes, with their input for a program                           | `npx orbel routes`, with `--json`                                   |
+| Give the skills of `.ai/skills` to your AI agent                          | `npx orbel ai install`                                              |
+| Start or deprecate a version of the API                                   | `npx orbel version new`, `npx orbel version deprecate 1`            |
+| Apply the migrations                                                      | `npx orbel migrate`                                                 |
+| Run the background jobs, beside the API                                   | `npx orbel jobs work`                                               |
+| Count the jobs, and list the workers, the scheduled jobs and the failures | `npx orbel jobs status`                                             |
+| Check the examples as projects                                            | `sh scripts/examples.sh`                                            |
+| Migrate, serve, and start again at each change                            | `npm run dev`                                                       |
+| Write the JavaScript of the API in `dist/`                                | `npm run build`                                                     |
+| Serve the API                                                             | `npm run start`                                                     |
+| Read the OpenAPI 3.1 document (with `APP_DEBUG=true`)                     | http://localhost:8000/openapi.json                                  |
+| Try the routes on a page (with `APP_DEBUG=true`)                          | http://localhost:8000/docs                                          |
 
 ## Limits (blocking: `npm run check`)
 
@@ -118,7 +118,7 @@ Each folder of `src/` is a domain. It is flat, `src/<domain>/`, with a file per 
 | `<model>.service.ts`    | The use cases on its table, which every other domain goes through                     | HTTP, the response                |
 | `<model>.ts`            | The model: what is stored, and the rules that it keeps by itself                      | HTTP, any other role              |
 | `<job>.job.ts`          | A background job, such as `receipt.job.ts`: its name and the schema of its payload    | HTTP, the storage, the response   |
-| `<model>.jobs.ts`       | What does the jobs of the domain: each handler calls the service                      | HTTP, the storage, the response   |
+| `<model>.jobs.ts`       | What does the jobs of the domain, and when: each handler calls the service            | HTTP, the storage, the response   |
 
 A domain whose rules weigh more than its storage is written in layers instead, as `examples/layered/` shows. Start flat, and
 move to the layers when the rules ask for it:
@@ -185,6 +185,8 @@ clear` empties it, sessions included, and `npx orbel cache prune` deletes what e
   `storage.transaction` of the row that needs it, and `npx orbel jobs work` runs it, in a process of its own. A job may run
   twice: its handler ends with `job.complete(work)` when its effect is in the database, or else gives `job.id` to the API that
   it calls. It needs the migration of `npx orbel make migration jobs`: skill `orbel-data`.
+- Work at set times, such as each night, is a job too, with `schedule(job, '0 3 * * *', { timeZone })` beside its handler: never a
+  `setInterval`, that each process of the API would run, nor a `cron` of the server.
 - A new field needs a migration: `npx orbel make migration add_age_to_users`, then `npx orbel migrate`. Never change an
   applied migration.
 - Split a function by what it decides, never into one-call wrappers. Names say the role. A TSDoc comment on every

@@ -13,8 +13,13 @@ export interface OrderState {
   readonly customer: string;
   readonly lines: readonly OrderLine[];
   readonly status: 'placed' | 'paid' | 'cancelled';
+  /** In milliseconds since 1970. */
+  readonly placed_at: number;
   readonly version: number;
 }
+
+/** How long a cancelled order is kept once it was placed: 30 days, in milliseconds. */
+const cancelledOrderLife = 30 * 24 * 60 * 60 * 1000;
 
 /** An order and its rules. It never changes: a rule gives the next version of it, or throws. */
 export class Order {
@@ -26,7 +31,19 @@ export class Order {
 
   /** A new order, in its first version. */
   static place(customer: string, lines: readonly OrderLine[]): Order {
-    return new Order({ id: crypto.randomUUID(), customer, lines, status: 'placed', version: 1 });
+    return new Order({
+      id: crypto.randomUUID(),
+      customer,
+      lines,
+      status: 'placed',
+      placed_at: Date.now(),
+      version: 1,
+    });
+  }
+
+  /** At this time, a cancelled order that was placed before the answer is no longer kept. */
+  static cancelledKeptSince(time: number): number {
+    return time - cancelledOrderLife;
   }
 
   /** What the customer pays, in cents. */

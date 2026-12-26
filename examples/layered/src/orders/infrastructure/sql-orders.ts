@@ -11,6 +11,7 @@ const StoredOrder = z.object({
   customer: z.string(),
   lines: z.array(z.object({ product: z.string(), quantity: z.int(), unit_price: z.int() })).readonly(),
   status: z.enum(['placed', 'paid', 'cancelled']),
+  placed_at: z.int(),
   version: z.int(),
 });
 
@@ -23,9 +24,11 @@ function refuse(error: unknown): never {
 
 /** The orders in the SQL database of the API. */
 export class SqlOrders implements Orders {
+  readonly #storage: Storage;
   readonly #table: Table<StoredOrder>;
 
   constructor(storage: Storage) {
+    this.#storage = storage;
     this.#table = storage.table('orders', StoredOrder);
   }
 
@@ -45,5 +48,14 @@ export class SqlOrders implements Orders {
     };
 
     return new Order(await this.#table.change(id, change).catch(refuse));
+  }
+
+  async deleteCancelled(placedBefore: number): Promise<void> {
+    await this.#storage.queries
+      .$extendTables<{ orders: StoredOrder }>()
+      .deleteFrom('orders')
+      .where('status', '=', 'cancelled')
+      .where('placed_at', '<', placedBefore)
+      .execute();
   }
 }

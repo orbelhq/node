@@ -55,7 +55,7 @@ http://localhost:8000/docs shows every route in a browser, with a form that send
 | ↳ `<model>.service.ts`    | The use cases                                                        |
 | ↳ `<model>.ts`            | The model, with its rules                                            |
 | ↳ `<job>.job.ts`          | A background job: its name and its payload                           |
-| ↳ `<model>.jobs.ts`       | What does the jobs of the domain                                     |
+| ↳ `<model>.jobs.ts`       | What does the jobs of the domain, and when                           |
 | `database/migrations/`    | The tables of the database, one `.sql` file per change               |
 | `database/seeds/`         | The fake rows of `orbel db seed`, numbered: `0001_users.ts`          |
 | `tests/`                  | `feature/` calls the API as a client does, `unit/` tests the rules   |
@@ -68,7 +68,7 @@ Two examples show a domain, each one with its migration and its tests. Copy one 
 
 - [`examples/flat`](examples/flat): the users, a file per role. It is the form that `orbel make resource` writes.
 - [`examples/layered`](examples/layered): the orders, whose rules are pure TypeScript, in `domain/`, `application/`,
-  `infrastructure/` and `http/`.
+  `infrastructure/` and `http/`. A job deletes the old cancelled ones each night, with `npx orbel jobs work`.
 
 [AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents.
 `npm run check` verifies the work, as CI does.
@@ -108,7 +108,7 @@ the domains that exist alone, and says what it could not write, and why.
 | `npx orbel make migration create_products`          | Write the next migration                                                                 |
 | `npx orbel make migration jobs`                     | Write the migration of the background jobs                                               |
 | `npx orbel jobs work`                               | Run the background jobs, until it is stopped                                             |
-| `npx orbel jobs status`                             | Count the jobs, and list the workers and the failed jobs                                 |
+| `npx orbel jobs status`                             | Count the jobs, and list the workers, the scheduled jobs and the failed ones             |
 | `npx orbel jobs retry <id>`                         | Run a failed job again; `jobs delete <id>` deletes it                                    |
 | `npx orbel mcp`                                     | Give the routes, the OpenAPI document and the checks to an AI agent                      |
 | `npx orbel ai install`                              | Copy the skills of `.ai/skills` where the AI agents read them                            |
@@ -168,7 +168,9 @@ npx orbel migrate
 npx orbel jobs work
 ```
 
-Without a worker, the jobs wait in their table. The skill [orbel-data](.ai/skills/orbel-data/SKILL.md) shows how to write one, and the
+A job may also run at set times, such as each night: `schedule(job, '0 3 * * *', { timeZone: 'Europe/Paris' })`.
+
+Without a worker, the jobs wait in their table, and nothing is scheduled. The skill [orbel-data](.ai/skills/orbel-data/SKILL.md) shows how to write one, and the
 [guide](https://github.com/orbelhq/node-framework/blob/1.x/docs/guide.md#background-jobs) every option.
 
 ## In a Container
