@@ -102,6 +102,18 @@ retry <id>` runs it again and `npx orbel jobs delete <id>` deletes it. Put no se
 In layers, both files are in `infrastructure/`: the use case asks for a port, such as `Receipts`, whose adapter enqueues,
 and the handler calls a use case. `order.module.ts` exports the function that `bootstrap/routes.ts` gives to `.jobs(...)`.
 
+### Remove or change a job
+
+While a deployment lasts, the workers of the old code and of the new one run together. Each takes only the jobs that have a
+handler in its code, and leaves the others to the other one: a new job needs no care.
+
+- To remove or rename a job, do it in two deployments. The first enqueues it no more, has no `schedule` of it, and keeps its
+  handler. The second removes the handler, once none waits.
+- A job that lost its handler waits without end: `npx orbel jobs status` lists its name as undeclared. Give it its handler back,
+  or delete it by a migration: `DELETE FROM orbel_jobs WHERE name = 'orders.send_receipt';`.
+- To change a payload, add an optional field when the old handler can read the new form. Otherwise, give the job a new name: an
+  old worker would take it under the old one, and fail.
+
 ### At set times
 
 A job that runs each night, for example, takes the time planned as its payload, `ScheduledRun`, and has its schedule beside its

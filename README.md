@@ -108,7 +108,7 @@ the domains that exist alone, and says what it could not write, and why.
 | `npx orbel make migration create_products`          | Write the next migration                                                                 |
 | `npx orbel make migration jobs`                     | Write the migration of the background jobs                                               |
 | `npx orbel jobs work`                               | Run the background jobs, until it is stopped                                             |
-| `npx orbel jobs status`                             | Count the jobs, and list the workers, the scheduled jobs and the failed ones             |
+| `npx orbel jobs status`                             | Count jobs, list the workers and the scheduled, failed or undeclared jobs                |
 | `npx orbel jobs retry <id>`                         | Run a failed job again; `jobs delete <id>` deletes it                                    |
 | `npx orbel mcp`                                     | Give the routes, the OpenAPI document and the checks to an AI agent                      |
 | `npx orbel ai install`                              | Copy the skills of `.ai/skills` where the AI agents read them                            |

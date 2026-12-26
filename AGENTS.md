@@ -25,7 +25,7 @@ cause, never as passed.
 | Start or deprecate a version of the API                                   | `npx orbel version new`, `npx orbel version deprecate 1`            |
 | Apply the migrations                                                      | `npx orbel migrate`                                                 |
 | Run the background jobs, beside the API                                   | `npx orbel jobs work`                                               |
-| Count the jobs, and list the workers, the scheduled jobs and the failures | `npx orbel jobs status`                                             |
+| Count jobs, list the workers and the scheduled, failed or undeclared jobs | `npx orbel jobs status`                                             |
 | Check the examples as projects                                            | `sh scripts/examples.sh`                                            |
 | Migrate, serve, and start again at each change                            | `npm run dev`                                                       |
 | Write the JavaScript of the API in `dist/`                                | `npm run build`                                                     |
@@ -185,6 +185,8 @@ clear` empties it, sessions included, and `npx orbel cache prune` deletes what e
   `storage.transaction` of the row that needs it, and `npx orbel jobs work` runs it, in a process of its own. A job may run
   twice: its handler ends with `job.complete(work)` when its effect is in the database, or else gives `job.id` to the API that
   it calls. It needs the migration of `npx orbel make migration jobs`: skill `orbel-data`.
+- A worker leaves a job without a handler in its code, which waits without end. To remove or rename a job, first deploy the
+  code that no longer enqueues it and keeps its handler, then remove the handler once none waits: skill `orbel-data`.
 - Work at set times, such as each night, is a job too, with `schedule(job, '0 3 * * *', { timeZone })` beside its handler: never a
   `setInterval`, that each process of the API would run, nor a `cron` of the server.
 - A new field needs a migration: `npx orbel make migration add_age_to_users`, then `npx orbel migrate`. Never change an

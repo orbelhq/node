@@ -5,6 +5,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-26
+
+### Added
+
+- `AGENTS.md` and the skill `orbel-data` say how to remove, rename or change a background job without losing one.
+
+### Changed
+
+- The core moves to [1.10.0](https://github.com/orbelhq/node-framework/releases/tag/v1.10.0): a worker leaves the jobs that its code
+  does not declare, where it counted a failure before, and `orbel jobs status` lists them. A project changes nothing else. An
+  alert on the failed jobs should also watch the undeclared ones.
+
 ## [1.9.0] - 2026-12-26
 
 ### Added
