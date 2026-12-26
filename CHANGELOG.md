@@ -5,6 +5,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-26
+
+### Added
+
+- Jobs at set times, that the core runs from this version with `schedule`. `AGENTS.md` and the skills `orbel-data` and
+  `orbel-testing` say how to write and test one.
+- `examples/layered` has a job, with its schedule: each night, it deletes the cancelled orders that were placed more than 30 days ago.
+
+### Changed
+
+- The core moves to [1.9.0](https://github.com/orbelhq/node-framework/releases/tag/v1.9.0). A project changes nothing else, and one
+  that has the tables of the jobs needs no migration.
+
 ## [1.8.0] - 2026-12-26
 
 ### Added

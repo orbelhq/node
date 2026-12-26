@@ -10,4 +10,6 @@ export interface Orders {
    * what the first stored. Throws as `find` and the rule do.
    */
   readonly change: (id: string, rule: (order: Order) => Order) => Promise<Order>;
+  /** Deletes the cancelled orders that were placed before this time, in one step. */
+  readonly deleteCancelled: (placedBefore: number) => Promise<void>;
 }

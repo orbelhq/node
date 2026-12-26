@@ -36,5 +36,6 @@ test('a missing field is refused by name', async () => {
 - Headers come last: `calls.get('/v1/me', { Authorization: `Bearer ${token}` })`.
 - A file is sent in a `FormData`: `calls.post('/v1/avatars', form)`.
 - `runJobs(calls.app)`, of `@orbel/framework/testing`, runs the background jobs that are due, without a worker, and gives how many:
-  `assert.equal(await runJobs(calls.app), 1)`. It throws for one that fails.
+  `assert.equal(await runJobs(calls.app), 1)`. It throws for one that fails. It does not wait for a schedule: enqueue
+  the job yourself, with the time that you want in `scheduled_at`.
 - Every line and function is covered. A test is never skipped, weakened or mocked to pass: fix the code.

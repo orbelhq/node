@@ -1,6 +1,6 @@
 ---
 name: orbel-data
-description: Store the data of an Orbel Node.js API in its SQL database (tables, migrations, business rules, background jobs, seeds). Use when writing a migration, a query, a rule on what is stored, work that runs later or fake rows.
+description: Store the data of an Orbel Node.js API in its SQL database (tables, migrations, business rules, background and scheduled jobs, seeds). Use when writing a migration, a query, a rule on what is stored, work that runs later or each night, or fake rows.
 ---
 
 # Store data
@@ -101,6 +101,27 @@ retry <id>` runs it again and `npx orbel jobs delete <id>` deletes it. Put no se
 
 In layers, both files are in `infrastructure/`: the use case asks for a port, such as `Receipts`, whose adapter enqueues,
 and the handler calls a use case. `order.module.ts` exports the function that `bootstrap/routes.ts` gives to `.jobs(...)`.
+
+### At set times
+
+A job that runs each night, for example, takes the time planned as its payload, `ScheduledRun`, and has its schedule beside its
+handler. `examples/layered/` deletes the old cancelled orders so:
+
+```ts
+export const deleteCancelledJob = job('orders.delete_cancelled', ScheduledRun);
+
+// In the list of order.jobs.ts, with schedule and ScheduledRun of @orbel/framework/jobs
+deleteCancelledJob.handle(({ scheduled_at: time }) => orders.deleteCancelled(time)),
+schedule(deleteCancelledJob, '0 3 * * *', { timeZone: 'Europe/Paris' }),
+```
+
+- The five fields are the minute, the hour, the day of the month, the month and the day of the week, `0` for Sunday. No name such
+  as `MON`, no `@daily`, no seconds. Without `timeZone`, the hours are those of UTC.
+- The workers record each run once, whatever their number, and nothing runs without one: no `cron` of the server, no
+  `setInterval`. It may run twice, as any job: compute from `scheduled_at`, not from the present time.
+- Runs that were missed take place once, for the last time planned, or not at all with `missed: 'skip'`.
+- To remove a schedule, delete its line, and its row in a migration:
+  `DELETE FROM orbel_job_schedules WHERE name = 'orders.delete_cancelled';`.
 
 ## Seeds
 

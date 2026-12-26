@@ -4,5 +4,8 @@ CREATE TABLE orders (
   customer TEXT NOT NULL,
   lines TEXT NOT NULL,
   status TEXT NOT NULL,
+  placed_at BIGINT NOT NULL,
   version INTEGER NOT NULL
 );
+
+CREATE INDEX orders_placed_at ON orders (placed_at);

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { type Client, testClient } from '@orbel/framework/testing';
+import { type Client, runJobs, testClient } from '@orbel/framework/testing';
 
 import { api } from '../../bootstrap/routes.ts';
+import { deleteCancelledJob } from '../../src/orders/infrastructure/delete-cancelled.job.ts';
 
 const sent = { customer: 'Ada', lines: [{ product: 'Lamp', quantity: 2, unit_price: 3550 }] };
 
@@ -89,4 +90,21 @@ test('an order that does not exist is a 404 in the words of the domain, read or 
   for (const answer of answers) {
     assert.partialDeepStrictEqual(await answer.json(), { status: 404, detail: 'No order has this id.' });
   }
+});
+
+test('a cancelled order is deleted after 30 days, and the others are kept', async () => {
+  const [calls, path] = await apiWithOrder();
+  const kept = await calls.post(`${path}/repeat`, undefined, { 'Idempotency-Key': 'second' });
+  const jobs = calls.app.queue(deleteCancelledJob);
+  const day = 24 * 60 * 60 * 1000;
+  const statusAfter = async (days: number): Promise<number> => {
+    await jobs.enqueue('orders.delete_cancelled', { scheduled_at: Date.now() + days * day });
+    assert.equal(await runJobs(calls.app), 1);
+
+    return (await calls.get(path)).status;
+  };
+
+  await calls.post(`${path}/cancel`, undefined, { 'If-Match': '"1"' });
+  assert.deepEqual([await statusAfter(29), await statusAfter(31)], [200, 404]);
+  assert.equal((await calls.get(String(kept.headers.get('Location')))).status, 200);
 });
