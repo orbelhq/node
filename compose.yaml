@@ -34,5 +34,24 @@ services:
       HOST: 0.0.0.0
       PORT: '8000'
 
+  # Runs the background jobs. It starts with COMPOSE_PROFILES=jobs in .env: a project without a job has no work for it.
+  worker:
+    <<: *api
+    profiles: [jobs]
+    command: ['node', 'src/orbel.ts', 'jobs', 'work']
+    restart: unless-stopped
+    # SHUTDOWN_TIMEOUT for the job in progress, then the connections of the database.
+    stop_grace_period: 15s
+    # It answers no request, so not /health either: orbel jobs status says whether it is late.
+    healthcheck:
+      disable: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
 volumes:
   storage:

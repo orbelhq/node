@@ -5,6 +5,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-26
+
+### Added
+
+- Background jobs, that the core runs from this version. `AGENTS.md` gives their two files, `receipt.job.ts` and `order.jobs.ts`, a
+  place in a domain, flat or in layers, and the skills `orbel-data` and `orbel-testing` say how to write and test one.
+- `compose.yaml` has a worker, that `COMPOSE_PROFILES=jobs` in `.env` starts beside the API. A project without a job starts none.
+- `.env.example` has the settings of the jobs, `JOB_MAX_ATTEMPTS`, `JOB_LEASE` and `JOB_POLL_INTERVAL`, with their defaults.
+
+### Changed
+
+- The core moves to [1.8.0](https://github.com/orbelhq/node-framework/releases/tag/v1.8.0). `orbel check` keeps the storage of a
+  domain in its layer, an ORM included, and may refuse code that it took before: `UPGRADE.md` of the core says what to move.
+
 ## [1.7.2] - 2026-12-25
 
 ### Fixed

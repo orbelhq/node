@@ -24,6 +24,8 @@ cause, never as passed.
 | Give the skills of `.ai/skills` to your AI agent      | `npx orbel ai install`                                              |
 | Start or deprecate a version of the API               | `npx orbel version new`, `npx orbel version deprecate 1`            |
 | Apply the migrations                                  | `npx orbel migrate`                                                 |
+| Run the background jobs, beside the API               | `npx orbel jobs work`                                               |
+| Count the jobs, and list the workers and the failures | `npx orbel jobs status`                                             |
 | Check the examples as projects                        | `sh scripts/examples.sh`                                            |
 | Migrate, serve, and start again at each change        | `npm run dev`                                                       |
 | Write the JavaScript of the API in `dist/`            | `npm run build`                                                     |
@@ -100,9 +102,9 @@ says where each one keeps each concept.
 
 `src/main.ts` starts the process and `src/orbel.ts` the command `orbel`. `bootstrap/app.ts` sets what every domain shares:
 the middlewares, one of your own in `bootstrap/middleware/`, and the limit of each client.
-`bootstrap/routes.ts` lists the domains of each version, `const v1 = [usersRoutes]`. `database/migrations/` holds the
-tables, one `.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, which runs every file in
-the order of the numbers.
+`bootstrap/routes.ts` lists the domains of each version, `const v1 = [usersRoutes]`, and their jobs, `.jobs(userJobs)`.
+`database/migrations/` holds the tables, one `.sql` file per change, and `database/seeds/` the fake rows of
+`orbel db seed`, which runs every file in the order of the numbers.
 
 Each folder of `src/` is a domain. It is flat, `src/<domain>/`, with a file per role, named after the model, such as
 `user.service.ts`:
@@ -115,6 +117,8 @@ Each folder of `src/` is a domain. It is flat, `src/<domain>/`, with a file per 
 | `<model>.response.ts`   | The public JSON                                                                       | HTTP, the storage, the service    |
 | `<model>.service.ts`    | The use cases on its table, which every other domain goes through                     | HTTP, the response                |
 | `<model>.ts`            | The model: what is stored, and the rules that it keeps by itself                      | HTTP, any other role              |
+| `<job>.job.ts`          | A background job, such as `receipt.job.ts`: its name and the schema of its payload    | HTTP, the storage, the response   |
+| `<model>.jobs.ts`       | What does the jobs of the domain: each handler calls the service                      | HTTP, the storage, the response   |
 
 A domain whose rules weigh more than its storage is written in layers instead, as `examples/layered/` shows. Start flat, and
 move to the layers when the rules ask for it:
@@ -124,6 +128,7 @@ move to the layers when the rules ask for it:
 | `domain/`            | The entities, their rules, their errors, and the ports: pure TypeScript                   | Anything but its own files                    |
 | `application/`       | The use cases, a class each                                                               | `infrastructure/`, `http/`, the storage, HTTP |
 | `infrastructure/`    | The adapters of the ports: the tables, the clients of other APIs, the service of a domain | `http/`                                       |
+| ↳ the jobs           | `receipt.job.ts` and `order.jobs.ts`, whose handlers call a use case                      | The storage, `http/`                          |
 | `http/`              | The routes, the controller, the params and the response                                   | `infrastructure/`, the storage                |
 | `<model>.module.ts`  | A function that binds each port to its adapter, gives the errors a status and the routes  | The routes and the storage of another domain  |
 | `<model>.service.ts` | Only when another domain calls this one: the use cases that it may call                   | `http/`                                       |
@@ -176,6 +181,10 @@ clear` empties it, sessions included, and `npx orbel cache prune` deletes what e
   rows: every call is awaited. `table.change(id, rule)` reads, decides and writes in one step: use it whenever a change
   depends on what is stored. The rows live in the SQL database of `DATABASE_URL`, SQLite unless it says otherwise.
 - The model of a table may have a text `id`, `z.uuid()`, that the domain gives: the table numbers the others.
+- Work that may wait, such as an email, is a background job: the service calls `jobs.enqueue(...)` in the
+  `storage.transaction` of the row that needs it, and `npx orbel jobs work` runs it, in a process of its own. A job may run
+  twice: its handler ends with `job.complete(work)` when its effect is in the database, or else gives `job.id` to the API that
+  it calls. It needs the migration of `npx orbel make migration jobs`: skill `orbel-data`.
 - A new field needs a migration: `npx orbel make migration add_age_to_users`, then `npx orbel migrate`. Never change an
   applied migration.
 - Split a function by what it decides, never into one-call wrappers. Names say the role. A TSDoc comment on every

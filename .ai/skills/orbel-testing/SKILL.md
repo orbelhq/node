@@ -35,4 +35,6 @@ test('a missing field is refused by name', async () => {
 - A rule with many cases is tested on the model, without HTTP, in `tests/unit/`: `assert.throws(() => deactivated(user), RefusedError)`.
 - Headers come last: `calls.get('/v1/me', { Authorization: `Bearer ${token}` })`.
 - A file is sent in a `FormData`: `calls.post('/v1/avatars', form)`.
+- `runJobs(calls.app)`, of `@orbel/framework/testing`, runs the background jobs that are due, without a worker, and gives how many:
+  `assert.equal(await runJobs(calls.app), 1)`. It throws for one that fails.
 - Every line and function is covered. A test is never skipped, weakened or mocked to pass: fix the code.
