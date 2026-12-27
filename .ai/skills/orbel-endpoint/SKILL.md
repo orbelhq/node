@@ -10,8 +10,9 @@ description: Add or change an endpoint of an Orbel Node.js API. Use when adding 
 2. The use case in `<model>.service.ts`: `publish(id: number, { at }: PublishParams): Promise<Product>`.
 3. A method in `<model>.controller.ts`, an arrow function that names what it reads:
    `readonly publish = ({ params, body }: Context<{ params: ById; body: PublishParams }>): Promise<Product> => ...`.
-4. The route, in a list of `<model>.routes.ts`: `route.post('/products/{id:int}/publish').summary('Publish a product')
+4. The route, in a list of `<model>.routes.ts`: `route.put('/products/{id:int}/publication').summary('Publish a product')
 .body(PublishParams).returns(ProductResponse).handle(products.publish)`. The method comes last: the calls before type it.
+   A path names a thing, never an action: `PUT` a `publication`, not `POST` to `publish`.
 5. A test in `tests/feature/<domain>.test.ts`, then `npm run check`.
 
 | Read                                     | With                                                       |
